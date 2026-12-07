@@ -1,0 +1,44 @@
+name: Live Telemetry Sync Cron
+
+# Backup trigger for /api/cron/sync when the in-process Railway crawler is the primary.
+# Set GitHub Actions secrets:
+#   PRODUCTION_API_URL = https://<your-railway-service>.up.railway.app
+#   CRON_SECRET         = same value as Railway CRON_SECRET
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Persistent API URL (Railway), e.g. https://xxx.up.railway.app'
+        required: false
+        default: ''
+
+jobs:
+  sync:
+    name: Trigger Live Telemetry Sync
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Sync Cron Endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          TARGET_URL="${{ inputs.target_url || secrets.PRODUCTION_API_URL }}"
+          if [ -z "$TARGET_URL" ]; then
+            echo "ERROR: Set GitHub secret PRODUCTION_API_URL to your Railway API base URL."
+            echo "Do NOT point this at Vercel — Vercel SQLite is ephemeral (/tmp) and will not keep sync writes."
+            exit 1
+          fi
+          TARGET_URL="${TARGET_URL%/}"
+          echo "Pinging ${TARGET_URL}/api/cron/sync ..."
+          HDRS=(-H "Accept: application/json")
+          if [ -n "$CRON_SECRET" ]; then
+            HDRS+=(-H "X-Cron-Secret: ${CRON_SECRET}")
+          fi
+          RESPONSE=$(curl -sS -w "\nHTTP_CODE:%{http_code}" -X GET "${HDRS[@]}" "${TARGET_URL}/api/cron/sync" || echo -e "\nHTTP_CODE:000")
+          echo "Response: $RESPONSE"
+          CODE=$(echo "$RESPONSE" | sed -n 's/.*HTTP_CODE://p')
+          if [ "$CODE" != "200" ]; then
+            echo "Cron sync failed with HTTP $CODE"
+            exit 1
+          fi

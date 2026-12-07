@@ -1,0 +1,22 @@
+# Root .gitignore for Intune Attendance Portal
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Temporary test logs & OS artifacts
+*.log
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vercel/
+
+# Test scripts
+test_azure_creds.py
+
+# Screenshots dump (optional raw captures)
+# screenshots/

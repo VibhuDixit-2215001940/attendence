@@ -24,49 +24,12 @@ import {
   prefetchMatrixPages,
 } from './utils/matrixCache';
 
-const PRESET_USERS = {
-  superadmin: {
-    id: "USR-SUPERADMIN-01",
-    email: "admin@cleanmax.com",
-    name: "Vibhu Dixit",
-    role: "superadmin",
-    department: "Administration & Governance",
-    designation: "Executive IT Lead & Super Admin",
-    employee_id: "EMP000",
-    avatar: "VD"
-  },
-  hr: {
-    id: "USR-HR-05",
-    email: "amit.verma@company.com",
-    name: "Amit Verma",
-    role: "hr",
-    department: "Human Resources",
-    designation: "HR Operations Specialist",
-    employee_id: "EMP005",
-    avatar: "AV"
-  },
-  employee: {
-    id: "CM-1329",
-    email: "avinash.peruri@cleanmax.com",
-    name: "Avinash Peruri",
-    role: "employee",
-    department: "Information Technology",
-    designation: "Deputy Manager",
-    employee_id: "CM-1329",
-    avatar: "AP"
-  }
-};
-
 export default function App() {
   const urlParams = new URLSearchParams(window.location.search);
-  const paramRole = urlParams.get('role');
   const paramTab = urlParams.get('tab');
   const paramModal = urlParams.get('modal');
 
   const [currentUser, setCurrentUser] = useState(() => {
-    if (paramRole && PRESET_USERS[paramRole]) {
-      return PRESET_USERS[paramRole];
-    }
     try {
       const saved = localStorage.getItem('intune_portal_user');
       return saved ? JSON.parse(saved) : null;
@@ -89,7 +52,7 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState(() => {
     if (paramTab) return paramTab;
-    return (paramRole === 'employee' || currentUser?.role === 'employee') ? 'employee_view' : 'matrix';
+    return currentUser?.role === 'employee' ? 'employee_view' : 'matrix';
   });
   
   // Data states
@@ -224,13 +187,6 @@ export default function App() {
     }
   };
 
-  const handleSwitchPersona = (roleKey) => {
-    const targetUser = PRESET_USERS[roleKey];
-    if (targetUser) {
-      handleLoginSuccess(targetUser);
-    }
-  };
-
   // If user is not logged in, render LoginPage
   if (!currentUser) {
     return <LoginPage onLoginSuccess={handleLoginSuccess} />;
@@ -239,12 +195,10 @@ export default function App() {
   const isEmployee = currentUser.role === 'employee';
 
   return (
-    <div className="h-[100dvh] flex flex-col overflow-hidden bg-[#f0f4f1] relative font-sans text-slate-800">
+    <div className="h-[100dvh] flex flex-col overflow-hidden bg-[#f1f5f9] relative font-sans text-slate-800">
       
-      {/* CleanMax DPR Grid Backdrop */}
       <GridBackdrop />
 
-      {/* CleanMax Header */}
       <Header 
         selectedDate={selectedDate}
         onDateChange={setSelectedDate}
@@ -255,7 +209,6 @@ export default function App() {
         onOpenSettings={() => setIsSettingsOpen(true)}
         currentUser={currentUser}
         onSignOut={handleSignOut}
-        onSwitchPersona={handleSwitchPersona}
       />
 
       {/* Main Container with CleanMax Side Rail & Content */}

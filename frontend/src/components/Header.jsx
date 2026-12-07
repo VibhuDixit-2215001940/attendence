@@ -10,8 +10,7 @@ import {
   LogOut,
   ShieldCheck,
   User,
-  Users,
-  Sparkles
+  Users
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { formatDateDisplay } from '../utils/dateFormat';
@@ -26,8 +25,7 @@ export default function Header({
   onOpenUpload, 
   onOpenSettings,
   currentUser,
-  onSignOut,
-  onSwitchPersona
+  onSignOut
 }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [monthMenuOpen, setMonthMenuOpen] = useState(false);
@@ -246,43 +244,6 @@ export default function Header({
                   <span className="text-[9px] text-slate-400 font-mono">
                     {currentUser?.employee_id || 'ID: 001'}
                   </span>
-                </div>
-              </div>
-
-              {/* Fast Persona Switcher Pills */}
-              <div className="px-2 py-1.5 bg-slate-50 rounded-xl mb-1.5 border border-slate-100">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1">
-                  <Sparkles size={11} className="text-amber-500" />
-                  <span>Switch Role Persona</span>
-                </div>
-                <div className="grid grid-cols-3 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => { onSwitchPersona && onSwitchPersona('superadmin'); setUserMenuOpen(false); }}
-                    className={`py-1 text-[10px] font-bold rounded-lg border text-center transition-colors cursor-pointer ${
-                      isSuperAdmin ? 'bg-purple-100 text-purple-900 border-purple-300' : 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200'
-                    }`}
-                  >
-                    Admin
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { onSwitchPersona && onSwitchPersona('hr'); setUserMenuOpen(false); }}
-                    className={`py-1 text-[10px] font-bold rounded-lg border text-center transition-colors cursor-pointer ${
-                      isHR ? 'bg-blue-100 text-blue-900 border-blue-300' : 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200'
-                    }`}
-                  >
-                    HR
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { onSwitchPersona && onSwitchPersona('employee'); setUserMenuOpen(false); }}
-                    className={`py-1 text-[10px] font-bold rounded-lg border text-center transition-colors cursor-pointer ${
-                      isEmployee ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200'
-                    }`}
-                  >
-                    Employee
-                  </button>
                 </div>
               </div>
 

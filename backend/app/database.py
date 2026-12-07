@@ -1960,10 +1960,10 @@ class SqlDataStore:
         return self.save_live_sign_in_logs(log_dicts, replace_demo=False)
 
     def reset_to_demo_sql(self, session: Optional[Session] = None):
+        """Flush attendance tables and reload the built-in demo dataset."""
+        from app.services.demo_seed import flush_and_seed
 
-        """No-op kept for interface compatibility."""
-
-        pass
+        return flush_and_seed(self)
 
 
 

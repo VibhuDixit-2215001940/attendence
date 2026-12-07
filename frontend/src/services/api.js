@@ -140,35 +140,10 @@ export const api = {
     axios.post(`${API_BASE}/auth/login`, { email, password })
       .then(res => res.data),
 
-  getDemoAccounts: () => 
+  getDemoAccounts: () =>
     axios.get(`${API_BASE}/auth/demo-accounts`)
       .then(res => res.data)
-      .catch(() => [
-        {
-          role: "superadmin",
-          label: "Super Admin (Full Governance)",
-          email: "admin@cleanmax.com",
-          badge: "Full Access",
-          color: "emerald",
-          description: "Full visibility into tenant logs, compliance settings, attendance shifts, CSV ingestion, and greytHR payroll export."
-        },
-        {
-          role: "hr",
-          label: "HR Specialist (People Ops)",
-          email: "hr@cleanmax.com",
-          badge: "HR / Roster",
-          color: "blue",
-          description: "Access to daily punch roster, attendance matrix, late arrival tracking, and regularization request approvals."
-        },
-        {
-          role: "employee",
-          label: "Avinash Peruri (Self-Service)",
-          email: "avinash.peruri@cleanmax.com",
-          badge: "Self-Service",
-          color: "amber",
-          description: "greytHR-style personal portal: view personal punch-in/out telemetry, working hours duration, and submit regularization requests."
-        }
-      ]),
+      .catch(() => []),
 
   getPersonalAttendance: (identifier, date = getTodayStr()) => 
     axios.get(`${API_BASE}/attendance/personal`, { params: { identifier, date } })

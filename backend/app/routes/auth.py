@@ -5,119 +5,97 @@ from app.database import sql_db
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-DEMO_ACCOUNTS_CATALOG = [
-    {
-        "email": "admin@cleanmax.com",
-        "password": "admin123",
-        "name": "Vibhu Dixit",
-        "role": "superadmin",
-        "badge": "Super Admin",
-        "category": "Governance",
-        "designation": "Executive IT Lead",
-        "department": "Administration & Leadership",
-        "employee_id": "EMP000",
-        "description": "Full unconstrained control over Shift Rules, Raw Intune Diagnostics, Matrix, and Policy Engine."
-    },
-    {
-        "email": "hr@cleanmax.com",
-        "password": "hr123",
-        "name": "Amit Verma",
-        "role": "hr",
-        "badge": "HR Manager",
-        "category": "Human Resources",
-        "designation": "HR Operations Specialist",
-        "department": "Human Resources",
-        "employee_id": "EMP005",
-        "description": "Company-wide Attendance Matrix, Daily Roster, Late arrivals insights, and CSV export."
-    },
-    {
-        "email": "avinash.peruri@cleanmax.com",
-        "password": "emp123",
-        "name": "Avinash Peruri",
-        "role": "employee",
-        "badge": "Employee",
-        "category": "Information Technology",
-        "designation": "Deputy Manager",
-        "department": "Information Technology",
-        "employee_id": "CM-1329",
-        "description": "greytHR-style Self Service: Personal attendance calendar, in/out punches, and telemetry summary."
-    }
-]
+# Shared demo password for any seeded employee email (not shown in the UI).
+EMPLOYEE_DEMO_PASSWORD = "DemoEmp1!"
+
+SUPERADMIN = {
+    "email": "admin@attendance.local",
+    "password": "DemoAdmin1!",
+    "name": "Jordan Blake",
+    "role": "superadmin",
+    "department": "Administration",
+    "designation": "IT Operations Lead",
+    "employee_id": "EMP-001",
+    "avatar": "JB",
+}
+
+HR_ACCOUNT = {
+    "email": "hr@attendance.local",
+    "password": "DemoHr1!",
+    "name": "Priya Sharma",
+    "role": "hr",
+    "department": "Human Resources",
+    "designation": "HR Operations Manager",
+    "employee_id": "EMP-002",
+    "avatar": "PS",
+}
+
+
+def _avatar(name: str) -> str:
+    parts = [p for p in (name or "").split() if p]
+    if not parts:
+        return "EM"
+    if len(parts) == 1:
+        return parts[0][:2].upper()
+    return (parts[0][0] + parts[1][0]).upper()
+
 
 @router.get("/demo-accounts")
 def get_demo_accounts():
-    """Returns preset demo persona credentials for easy one-click testing."""
-    return DEMO_ACCOUNTS_CATALOG
+    """Credentials are no longer exposed to the client."""
+    return []
+
 
 @router.post("/login", response_model=LoginResponse)
 def login_user(payload: LoginRequest):
     email_clean = payload.email.strip().lower()
     pass_clean = payload.password.strip()
 
-    # 1. Super Admin check
-    if email_clean in ["admin@cleanmax.com", "admin@meridian.com", "vibhu.dixit@cleanmax.com", "admin"]:
-        if pass_clean in ["admin123", "admin", "cleanmax123", "password"]:
+    if not email_clean or not pass_clean:
+        raise HTTPException(status_code=401, detail="Email and password are required.")
+
+    if email_clean == SUPERADMIN["email"]:
+        if pass_clean == SUPERADMIN["password"]:
             return LoginResponse(
                 token=f"auth-token-{uuid.uuid4().hex[:12]}",
                 user=UserAuthInfo(
                     id="USR-SUPERADMIN-01",
-                    email="admin@cleanmax.com",
-                    name="Vibhu Dixit",
-                    role="superadmin",
-                    department="Administration & Governance",
-                    designation="Executive IT Lead & Super Admin",
-                    employee_id="EMP000",
-                    avatar="VD"
-                )
+                    email=SUPERADMIN["email"],
+                    name=SUPERADMIN["name"],
+                    role=SUPERADMIN["role"],
+                    department=SUPERADMIN["department"],
+                    designation=SUPERADMIN["designation"],
+                    employee_id=SUPERADMIN["employee_id"],
+                    avatar=SUPERADMIN["avatar"],
+                ),
             )
-        else:
-            raise HTTPException(status_code=401, detail="Invalid password for Super Admin. Demo password is: admin123")
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
 
-    # 2. HR Manager check
-    if email_clean in ["hr@cleanmax.com", "hr@meridian.com", "amit.verma@company.com", "hr"]:
-        if pass_clean in ["hr123", "hr", "password", "cleanmax123"]:
+    if email_clean == HR_ACCOUNT["email"] or email_clean == "priya.sharma@attendance.local":
+        if pass_clean == HR_ACCOUNT["password"] or pass_clean == EMPLOYEE_DEMO_PASSWORD:
             return LoginResponse(
                 token=f"auth-token-{uuid.uuid4().hex[:12]}",
                 user=UserAuthInfo(
-                    id="USR-HR-05",
-                    email="amit.verma@company.com",
-                    name="Amit Verma",
-                    role="hr",
-                    department="Human Resources",
-                    designation="HR Operations Specialist",
-                    employee_id="EMP005",
-                    avatar="AV"
-                )
+                    id="USR-HR-02",
+                    email=HR_ACCOUNT["email"],
+                    name=HR_ACCOUNT["name"],
+                    role=HR_ACCOUNT["role"],
+                    department=HR_ACCOUNT["department"],
+                    designation=HR_ACCOUNT["designation"],
+                    employee_id=HR_ACCOUNT["employee_id"],
+                    avatar=HR_ACCOUNT["avatar"],
+                ),
             )
-        else:
-            raise HTTPException(status_code=401, detail="Invalid password for HR Manager. Demo password is: hr123")
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
 
-    # 3. Normal Employee check (Avinash Peruri default demo)
-    if email_clean in ["employee@cleanmax.com", "avinash.peruri@cleanmax.com", "employee", "emp"]:
-        if pass_clean in ["emp123", "emp", "password", "employee"]:
-            return LoginResponse(
-                token=f"auth-token-{uuid.uuid4().hex[:12]}",
-                user=UserAuthInfo(
-                    id="CM-1329",
-                    email="avinash.peruri@cleanmax.com",
-                    name="Avinash Peruri",
-                    role="employee",
-                    department="Information Technology",
-                    designation="Deputy Manager",
-                    employee_id="CM-1329",
-                    avatar="AP"
-                )
-            )
-        else:
-            raise HTTPException(status_code=401, detail="Invalid password for Employee. Demo password is: emp123")
-
-    # 4. Any Employee in the database
     emps = sql_db.get_employees()
-    matched_emp = next((e for e in emps if e.email.lower() == email_clean or e.id.lower() == email_clean), None)
+    matched_emp = next(
+        (e for e in emps if e.email.lower() == email_clean or e.id.lower() == email_clean),
+        None,
+    )
     if matched_emp:
-        if pass_clean in ["emp123", "password", "123456", "admin123", "hr123"]:
-            initials = "".join([part[0] for part in matched_emp.name.split()[:2]]).upper() or "EM"
-            is_hr_dept = "human resource" in matched_emp.department.lower() or "hr" in matched_emp.department.lower()
+        if pass_clean == EMPLOYEE_DEMO_PASSWORD:
+            is_hr_dept = "human resource" in (matched_emp.department or "").lower()
             role = "hr" if is_hr_dept else "employee"
             return LoginResponse(
                 token=f"auth-token-{uuid.uuid4().hex[:12]}",
@@ -129,13 +107,9 @@ def login_user(payload: LoginRequest):
                     department=matched_emp.department,
                     designation=matched_emp.role,
                     employee_id=matched_emp.id,
-                    avatar=initials
-                )
+                    avatar=_avatar(matched_emp.name),
+                ),
             )
-        else:
-            raise HTTPException(status_code=401, detail="Invalid password. Demo password is: emp123")
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
 
-    raise HTTPException(
-        status_code=401,
-        detail="User not recognized. Try one of the 1-click demo personas (Super Admin, HR, Employee) below."
-    )
+    raise HTTPException(status_code=401, detail="Invalid email or password.")

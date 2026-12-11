@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { formatDateDisplay } from '../utils/dateFormat';
+import WavesCard from '../components/WavesCard';
+import { WavePanel } from '../components/SoftCardWaves';
 import {
   getMatrixCached,
   setMatrixCached,
@@ -403,7 +405,7 @@ export default function AttendanceMatrix({
 
   if (!data || !data.matrix) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-8 mb-6 animate-pulse">
+      <WavePanel className="rounded-2xl p-8 mb-6 animate-pulse" waves={false}>
         <div className="h-4 w-48 bg-slate-200 rounded mb-4" />
         <div className="space-y-2">
           {Array.from({ length: 8 }).map((_, i) => (
@@ -411,12 +413,15 @@ export default function AttendanceMatrix({
           ))}
         </div>
         <p className="text-center text-slate-500 text-sm font-medium mt-4">Loading attendance matrix…</p>
-      </div>
+      </WavePanel>
     );
   }
 
   return (
-    <div className={`bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden mb-6 relative ${loading ? 'opacity-90' : ''}`}>
+    <WavePanel
+      className={`rounded-2xl shadow-2xs overflow-hidden mb-6 relative ${loading ? 'opacity-90' : ''}`}
+      variant="glow"
+    >
       {loading && (
         <div className="absolute inset-0 z-30 bg-white/40 flex items-start justify-center pt-24 pointer-events-none">
           <div className="flex items-center gap-2 bg-white border border-slate-200 shadow-sm rounded-full px-3 py-1.5 text-xs font-bold text-slate-600">
@@ -427,7 +432,7 @@ export default function AttendanceMatrix({
       )}
       
       {/* Top Filter & Search Controls (CleanMax Action Row style) */}
-      <div className="p-3 border-b border-slate-200/80 flex items-center gap-2.5 bg-slate-50/60 relative z-40 flex-nowrap">
+      <div className="p-3 border-b border-slate-200/80 flex items-center gap-2.5 bg-slate-50/50 relative z-40 flex-nowrap">
         
         <div className="flex items-center space-x-2 shrink-0">
           <div className="relative">
@@ -757,7 +762,7 @@ export default function AttendanceMatrix({
               </tr>
             )}
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white/70">
+          <tbody className="divide-y divide-slate-100 bg-transparent">
             {paginatedRows.length === 0 ? (
               <tr>
                 <td 
@@ -1063,8 +1068,8 @@ export default function AttendanceMatrix({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
           onClick={() => setSelectedCell(null)}
         >
-          <div 
-            className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+          <WavesCard
+            className="bg-white/80 rounded-2xl max-w-md w-full max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             
@@ -1087,7 +1092,7 @@ export default function AttendanceMatrix({
             </div>
 
             {/* Modal Body with internal scrolling */}
-            <div className="p-5 space-y-4 overflow-y-auto">
+            <div className="p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
               {(() => {
                 const todayStr = new Date().toLocaleDateString('en-CA');
                 const isToday = selectedCell.dateStr === todayStr || Boolean(selectedCell.cell?.is_ongoing);
@@ -1476,11 +1481,11 @@ export default function AttendanceMatrix({
               </button>
             </div>
 
-          </div>
+          </WavesCard>
         </div>,
         document.body
       )}
 
-    </div>
+    </WavePanel>
   );
 }

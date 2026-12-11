@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
-import { 
-  Users, 
-  UserCheck, 
-  Clock, 
-  Building2, 
-  Home, 
-  AlertTriangle, 
+import {
+  Users,
+  UserCheck,
+  Clock,
+  Building2,
   CheckCircle2,
-  TrendingUp,
   MapPin,
 } from 'lucide-react';
+import { WavePanel } from './SoftCardWaves';
 
-function PresentAbsentCard({ kpis, selectedDate }) {
-  const [hovered, setHovered] = useState(null); // 'present' | 'absent' | 'wfo' | 'wfh' | null
+function PresentAbsentCard({ kpis }) {
+  const [hovered, setHovered] = useState(null);
 
   const total = kpis.total_employees || 15;
   const present = kpis.present_today ?? 0;
@@ -25,10 +23,9 @@ function PresentAbsentCard({ kpis, selectedDate }) {
   const wfoPct = total > 0 ? Math.round((wfo / total) * 100) : 0;
   const wfhPct = total > 0 ? Math.round((wfh / total) * 100) : 0;
 
-  // Active hover selection or default
   let displayNumber = present;
   let displayLabel = 'PRESENT';
-  let displaySub = `${present} of ${total} Total`;
+  let displaySub = `${presentPct}% Rate`;
   let numberColor = 'text-slate-900';
   let labelColor = 'text-slate-700';
 
@@ -50,31 +47,16 @@ function PresentAbsentCard({ kpis, selectedDate }) {
     displaySub = `${wfhPct}% of Total`;
     numberColor = 'text-blue-700';
     labelColor = 'text-blue-800';
-  } else {
-    // Default or hovered === 'present'
-    displayNumber = present;
-    displayLabel = 'PRESENT';
-    displaySub = `${presentPct}% Rate`;
-    numberColor = 'text-slate-900';
-    labelColor = 'text-slate-700';
   }
 
-  // Segmented Donut calculations matching Screenshot 1
   const radius = 37;
-  const circumference = 2 * Math.PI * radius; // ~232.48
+  const circumference = 2 * Math.PI * radius;
 
   const segments = [];
-  if (wfo > 0) {
-    segments.push({ id: 'wfo', count: wfo, color: '#059669', label: 'Office' });
-  }
-  if (wfh > 0) {
-    segments.push({ id: 'wfh', count: wfh, color: '#2563eb', label: 'WFH' });
-  }
-  if (absent > 0) {
-    segments.push({ id: 'absent', count: absent, color: '#f43f5e', label: 'Absent' });
-  }
+  if (wfo > 0) segments.push({ id: 'wfo', count: wfo, color: '#059669', label: 'Office' });
+  if (wfh > 0) segments.push({ id: 'wfh', count: wfh, color: '#2563eb', label: 'WFH' });
+  if (absent > 0) segments.push({ id: 'absent', count: absent, color: '#f43f5e', label: 'Absent' });
 
-  // 3.5px white gap between segments
   const gap = segments.length > 1 ? 3.5 : 0;
   const totalGaps = segments.length * gap;
   const usableCircumference = Math.max(0, circumference - totalGaps);
@@ -103,75 +85,75 @@ function PresentAbsentCard({ kpis, selectedDate }) {
   });
 
   return (
-    <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-3 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          PRESENT TODAY
-        </span>
-        <div className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-colors ${
-          hovered === 'absent' 
-            ? 'bg-rose-100 text-rose-800 border-rose-200' 
-            : 'bg-emerald-100 text-emerald-800 border-emerald-200'
-        }`}>
-          <UserCheck className="w-3.5 h-3.5" />
+    <WavePanel className="rounded-2xl p-3 shadow-2xs hover:shadow-xs transition-all" waves={false}>
+      <div className="flex flex-col justify-between h-full">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            PRESENT TODAY
+          </span>
+          <div
+            className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-colors ${
+              hovered === 'absent'
+                ? 'bg-rose-100 text-rose-800 border-rose-200'
+                : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            }`}
+          >
+            <UserCheck className="w-3.5 h-3.5" />
+          </div>
         </div>
-      </div>
 
-      {/* Center: Donut Chart with Centered Metric Typography (Matching Screenshot 1) */}
-      <div className="relative my-1 flex items-center justify-center">
-        <svg 
-          className="w-[104px] h-[104px] drop-shadow-2xs overflow-visible" 
-          viewBox="0 0 100 100"
-          onMouseLeave={() => setHovered(null)}
-        >
-          {/* Background Ring Track */}
-          <circle
-            cx="50"
-            cy="50"
-            r={radius}
-            className="stroke-slate-100"
-            strokeWidth="11"
-            fill="none"
-          />
-
-          {/* Rendered Colored Arcs with Screenshot 1 styling */}
-          {renderedSegments.map((seg) => (
+        <div className="relative my-1 flex items-center justify-center">
+          <svg
+            className="w-[104px] h-[104px] drop-shadow-2xs overflow-visible"
+            viewBox="0 0 100 100"
+            onMouseLeave={() => setHovered(null)}
+          >
             <circle
-              key={seg.id}
               cx="50"
               cy="50"
               r={radius}
-              stroke={seg.color}
-              strokeWidth={seg.strokeWidth}
-              strokeDasharray={seg.dashArray}
-              strokeDashoffset="0"
-              transform={`rotate(${seg.rotation} 50 50)`}
+              className="stroke-slate-100"
+              strokeWidth="11"
               fill="none"
-              className="transition-all duration-200 cursor-pointer pointer-events-auto"
-              style={{ opacity: seg.opacity }}
-              onMouseEnter={() => setHovered(seg.id)}
-              onMouseLeave={() => setHovered(null)}
-            >
-              <title>{seg.label}: {seg.count} ({seg.pct}%)</title>
-            </circle>
-          ))}
-        </svg>
+            />
+            {renderedSegments.map((seg) => (
+              <circle
+                key={seg.id}
+                cx="50"
+                cy="50"
+                r={radius}
+                stroke={seg.color}
+                strokeWidth={seg.strokeWidth}
+                strokeDasharray={seg.dashArray}
+                strokeDashoffset="0"
+                transform={`rotate(${seg.rotation} 50 50)`}
+                fill="none"
+                className="transition-all duration-200 cursor-pointer pointer-events-auto"
+                style={{ opacity: seg.opacity }}
+                onMouseEnter={() => setHovered(seg.id)}
+                onMouseLeave={() => setHovered(null)}
+              >
+                <title>
+                  {seg.label}: {seg.count} ({seg.pct}%)
+                </title>
+              </circle>
+            ))}
+          </svg>
 
-        {/* Center Typography exactly styled like Screenshot 1 */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none text-center px-1">
-          <span className={`text-[21px] font-black tracking-tight leading-none transition-colors duration-150 ${numberColor}`}>
-            {displayNumber}
-          </span>
-          <span className={`text-[9px] font-extrabold uppercase tracking-wider leading-tight mt-1 transition-colors duration-150 ${labelColor}`}>
-            {displayLabel}
-          </span>
-          <span className="text-[8px] font-semibold text-slate-400 leading-tight mt-0.5 max-w-[62px] truncate">
-            {displaySub}
-          </span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none text-center px-1">
+            <span className={`text-[21px] font-black tracking-tight leading-none transition-colors duration-150 ${numberColor}`}>
+              {displayNumber}
+            </span>
+            <span className={`text-[9px] font-extrabold uppercase tracking-wider leading-tight mt-1 transition-colors duration-150 ${labelColor}`}>
+              {displayLabel}
+            </span>
+            <span className="text-[8px] font-semibold text-slate-400 leading-tight mt-0.5 max-w-[62px] truncate">
+              {displaySub}
+            </span>
+          </div>
         </div>
       </div>
-    </div>
+    </WavePanel>
   );
 }
 
@@ -180,10 +162,10 @@ export default function KpiCards({ kpis, selectedDate }) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5 animate-pulse">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="bg-white/90 rounded-2xl border border-slate-200/90 p-4 h-[104px]">
+          <WavePanel key={i} className="rounded-2xl p-4 h-[104px]" waves={false}>
             <div className="h-3 w-20 bg-slate-200 rounded mb-3" />
             <div className="h-7 w-16 bg-slate-100 rounded" />
-          </div>
+          </WavePanel>
         ))}
       </div>
     );
@@ -191,9 +173,7 @@ export default function KpiCards({ kpis, selectedDate }) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
-      
-      {/* 1. Total Employees */}
-      <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-xs transition-all">
+      <WavePanel className="rounded-2xl p-4 shadow-2xs hover:shadow-xs transition-all" waves={false}>
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Workforce
@@ -210,13 +190,11 @@ export default function KpiCards({ kpis, selectedDate }) {
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
           <span>Active Roster</span>
         </div>
-      </div>
+      </WavePanel>
 
-      {/* 2. Present Today (Circular Donut with Present/Absent Hover) */}
       <PresentAbsentCard kpis={kpis} selectedDate={selectedDate} />
 
-      {/* 3. On-Time vs Late */}
-      <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-xs transition-all">
+      <WavePanel className="rounded-2xl p-4 shadow-2xs hover:shadow-xs transition-all" waves={false}>
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Punctuality
@@ -239,10 +217,9 @@ export default function KpiCards({ kpis, selectedDate }) {
             Office: {kpis.wfo_on_time} on-time ({kpis.wfo_late || 0} late)
           </div>
         )}
-      </div>
+      </WavePanel>
 
-      {/* 4. Workplace Mode */}
-      <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-xs transition-all">
+      <WavePanel className="rounded-2xl p-4 shadow-2xs hover:shadow-xs transition-all" waves={false}>
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Work Mode
@@ -265,8 +242,7 @@ export default function KpiCards({ kpis, selectedDate }) {
           <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
           <span className="truncate">Subnet verified</span>
         </div>
-      </div>
-
+      </WavePanel>
     </div>
   );
 }

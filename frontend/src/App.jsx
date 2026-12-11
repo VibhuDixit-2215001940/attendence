@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 // Layout & Shared Components
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
-import GridBackdrop from './components/GridBackdrop';
+import LightfallLayer from './components/LightfallLayer';
 import KpiCards from './components/KpiCards';
 import UploadModal from './components/UploadModal';
 import ExportModal from './components/ExportModal';
@@ -10,6 +10,7 @@ import SettingsModal from './components/SettingsModal';
 
 // Pages & Main Views
 import LoginPage from './pages/LoginPage';
+import LandingPage from './pages/LandingPage';
 import AttendanceMatrix from './pages/AttendanceMatrix';
 import VisualCharts from './pages/VisualCharts';
 import DailyAttendanceTable from './pages/DailyAttendanceTable';
@@ -28,6 +29,7 @@ export default function App() {
   const urlParams = new URLSearchParams(window.location.search);
   const paramTab = urlParams.get('tab');
   const paramModal = urlParams.get('modal');
+  const paramView = urlParams.get('view');
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
@@ -38,6 +40,10 @@ export default function App() {
     }
   });
 
+  // Public funnel: landing → login (skip landing with ?view=login)
+  const [authView, setAuthView] = useState(() =>
+    paramView === 'login' ? 'login' : 'landing',
+  );
   const [selectedDate, setSelectedDate] = useState(() => {
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -151,6 +157,19 @@ export default function App() {
     }
   }, [selectedDate, currentUser]);
 
+  // Portal shell owns scrolling; unlock page scroll on public landing
+  useEffect(() => {
+    if (currentUser) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      };
+    }
+    return undefined;
+  }, [currentUser]);
+
   // Employees only have Self Profile + Sign-In Stream
   useEffect(() => {
     if (currentUser?.role === 'employee' && !['employee_view', 'employee_logs'].includes(activeTab)) {
@@ -187,17 +206,34 @@ export default function App() {
     }
   };
 
-  // If user is not logged in, render LoginPage
+  // Public: landing hero → login
   if (!currentUser) {
-    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+    if (authView === 'landing') {
+      return (
+        <LandingPage
+          onGetStarted={() => setAuthView('login')}
+          onSeeHow={() => {
+            const el = document.querySelector('[role="slider"]');
+            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el?.focus?.();
+          }}
+        />
+      );
+    }
+    return (
+      <LoginPage
+        onLoginSuccess={handleLoginSuccess}
+        onBack={() => setAuthView('landing')}
+      />
+    );
   }
 
   const isEmployee = currentUser.role === 'employee';
 
   return (
-    <div className="h-[100dvh] flex flex-col overflow-hidden bg-[#f1f5f9] relative font-sans text-slate-800">
-      
-      <GridBackdrop />
+    <div className="h-[100dvh] flex flex-col overflow-hidden bg-black relative font-sans text-slate-800">
+      {/* PentestAI-style shell: black + full-page Lightfall */}
+      <LightfallLayer />
 
       <Header 
         selectedDate={selectedDate}

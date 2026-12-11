@@ -21,6 +21,7 @@ import {
   Building2, 
   Zap
 } from 'lucide-react';
+import { WavePanel } from '../components/SoftCardWaves';
 
 const CM_COLORS = ['#4f46e5', '#2563eb', '#7c3aed', '#d97706', '#0891b2', '#e11d48', '#475569'];
 const DONUT_COLORS = ['#16a34a', '#2563eb'];
@@ -60,9 +61,9 @@ export default function VisualCharts({ analyticsData, selectedDate, onNeedAnalyt
 
   if (!analyticsData) {
     return (
-      <div className="bg-white/90 rounded-2xl border border-slate-200/90 p-10 text-center text-slate-500 font-medium mb-6">
+      <WavePanel waves={false} className="rounded-2xl p-10 text-center text-slate-500 font-medium mb-6" variant="glow">
         Loading analytics charts…
-      </div>
+      </WavePanel>
     );
   }
 
@@ -87,7 +88,7 @@ export default function VisualCharts({ analyticsData, selectedDate, onNeedAnalyt
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         
         {/* Chart 1: Hourly Check-in Volume (Rush Hour Peak) */}
-        <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all">
+        <WavePanel waves={false} className="rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center space-x-1.5">
@@ -162,10 +163,10 @@ export default function VisualCharts({ analyticsData, selectedDate, onNeedAnalyt
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </WavePanel>
 
         {/* Chart 2: Working Hours Distribution Histogram */}
-        <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all">
+        <WavePanel waves={false} className="rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all" variant="end">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center space-x-1.5">
@@ -224,7 +225,7 @@ export default function VisualCharts({ analyticsData, selectedDate, onNeedAnalyt
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </WavePanel>
 
       </div>
 
@@ -232,7 +233,7 @@ export default function VisualCharts({ analyticsData, selectedDate, onNeedAnalyt
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         
         {/* Chart 3: 14-Day Multi-Metric Attendance Trend */}
-        <div className="lg:col-span-2 bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all">
+        <WavePanel waves={false} className="lg:col-span-2 rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all" variant="glow">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center space-x-1.5">
@@ -316,10 +317,10 @@ export default function VisualCharts({ analyticsData, selectedDate, onNeedAnalyt
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </WavePanel>
 
         {/* Chart 4: Workplace Mode Donut Chart */}
-        <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+        <WavePanel waves={false} className="rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between" variant="end">
           <div>
             <div className="flex items-center justify-between mb-1">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center space-x-1.5">
@@ -393,7 +394,7 @@ export default function VisualCharts({ analyticsData, selectedDate, onNeedAnalyt
               <span className="text-base font-black text-blue-600">{work_mode_split?.WFH || 0} Staff</span>
             </div>
           </div>
-        </div>
+        </WavePanel>
 
       </div>
 

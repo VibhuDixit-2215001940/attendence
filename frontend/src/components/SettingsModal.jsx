@@ -13,6 +13,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { api } from '../services/api';
+import WavesCard from './WavesCard';
 
 const EMPTY_RULES = {
   shift_start: '09:30:00',
@@ -273,13 +274,13 @@ export default function SettingsModal({ isOpen, onClose, onUpdated }) {
       className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
-      <div 
-        className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col"
+      <WavesCard
+        className="bg-white/80 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         
         {/* Header */}
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-white/80 shrink-0">
           <div className="flex items-center space-x-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
               <Sliders className="w-4 h-4" />
@@ -303,7 +304,7 @@ export default function SettingsModal({ isOpen, onClose, onUpdated }) {
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSave} className="p-5 space-y-4 bg-white overflow-y-auto">
+        <form onSubmit={handleSave} className="p-5 space-y-4 bg-white/70 overflow-y-auto">
 
           {/* Office Location Selector — custom smooth dropdown */}
           <div>
@@ -560,7 +561,7 @@ export default function SettingsModal({ isOpen, onClose, onUpdated }) {
 
         </form>
 
-      </div>
+      </WavesCard>
     </div>
   );
 }

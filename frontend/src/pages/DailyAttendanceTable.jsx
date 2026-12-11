@@ -27,6 +27,7 @@ import {
 import { api } from '../services/api';
 import { formatDateDisplay } from '../utils/dateFormat';
 import DateDayPicker from '../components/DateDayPicker';
+import Lightfall from '../components/Lightfall';
 
 const STATUS_OPTIONS = [
   { id: 'Office', label: 'Office (Present)', icon: Building2 },
@@ -620,190 +621,171 @@ export default function DailyAttendanceTable({
 
       </div>
 
-      {/* Hourly Activity Heatstrip Pop-Up Modal */}
+      {/* Endpoint activity modal */}
       {selectedEmployee && createPortal(
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto animate-in fade-in duration-150"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 overflow-y-auto animate-in fade-in duration-150"
           onClick={() => setSelectedEmployee(null)}
         >
-          <div 
-            className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto animate-in zoom-in-95 duration-150"
+          <div
+            className="relative w-full max-w-lg my-auto overflow-hidden border border-white/10 bg-black text-white shadow-2xl animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Top Header */}
-            <div className="bg-[#192b1e] text-white p-4 flex items-center justify-between border-b-2 border-emerald-500 shrink-0">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 font-bold flex items-center justify-center text-xs shadow-inner shrink-0">
-                  {selectedEmployee.employee_name.split(' ').map(n => n[0]).join('')}
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Activity size={13} className="text-emerald-400" />
-                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
-                      Endpoint Activity Telemetry
-                    </span>
-                  </div>
-                  <h3 className="text-base font-extrabold text-white leading-tight mt-0.5">
-                    {selectedEmployee.employee_name}
-                  </h3>
-                  <p className="text-[11px] text-slate-300 font-medium">
-                    {selectedEmployee.department}
-                  </p>
-                </div>
+            {/* Lightfall behind content — frost keeps copy razor-clear */}
+            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+              <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+                <Lightfall
+                  colors={['#ffffff']}
+                  backgroundColor="#000000"
+                  speed={0.18}
+                  streakCount={1}
+                  streakWidth={0.55}
+                  twinkle={0.15}
+                  backgroundGlow={0.06}
+                  headGlow={0.45}
+                  bloom={0.2}
+                  mouseInteraction={false}
+                  holdToWarp={false}
+                  intro={false}
+                  streakLength={1}
+                  density={0.28}
+                  glow={0.55}
+                  depth={0.35}
+                  zoom={3}
+                  lens={0.25}
+                  fade={0.15}
+                  lightMode={false}
+                  dpr={1}
+                />
               </div>
-              <button 
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.72) 45%, rgba(0,0,0,0.82) 100%)',
+                }}
+              />
+            </div>
+
+            <div className="relative z-10 flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+              <div className="min-w-0">
+                <p className="m-0 text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-400">
+                  Endpoint activity
+                </p>
+                <h3 className="mt-1.5 mb-0 truncate text-xl font-semibold tracking-tight text-white drop-shadow-sm">
+                  {selectedEmployee.employee_name}
+                </h3>
+                <p className="mt-1 mb-0 text-[13px] text-zinc-400">
+                  {selectedEmployee.department || '—'}
+                </p>
+              </div>
+              <button
                 type="button"
                 onClick={() => setSelectedEmployee(null)}
-                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer transition-colors"
-                title="Close (Esc)"
+                className="flex h-8 w-8 shrink-0 items-center justify-center text-zinc-400 transition hover:text-white"
+                title="Close"
               >
                 <X size={16} />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-4 space-y-3.5">
-              
-              {/* Quick Summary Strip */}
-              <div className="grid grid-cols-2 gap-2 text-center text-xs">
-                <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
-                  <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">First Punch In</span>
-                    {selectedEmployee.anomalies && selectedEmployee.anomalies.some(a => a.toLowerCase().includes('late')) && (
-                      <span className="text-[9px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-1 py-0.2 rounded">
-                        Late
-                      </span>
+            <div className="relative z-10 space-y-6 px-5 py-5">
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <div className="mb-1 flex items-center gap-2">
+                    <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                      First punch in
+                    </span>
+                    {selectedEmployee.anomalies?.some((a) => a.toLowerCase().includes('late')) && (
+                      <span className="text-[10px] font-semibold text-amber-400">Late</span>
                     )}
                   </div>
-                  <span className="font-mono font-bold text-slate-800 text-xs block mt-0.5">
-                    {selectedEmployee.punch_in ? selectedEmployee.punch_in : 'No Sign-In'}
-                  </span>
+                  <p className="m-0 font-mono text-lg font-semibold tabular-nums text-white">
+                    {selectedEmployee.punch_in || 'No sign-in'}
+                  </p>
                 </div>
-                <div className="bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200/80">
-                  <span className="text-[9px] text-emerald-700 font-bold uppercase tracking-wider block">Status</span>
-                  <span className="font-black text-emerald-800 text-xs block mt-0.5">
-                    {selectedEmployee.status} ({selectedEmployee.work_mode})
+                <div>
+                  <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                    Status
                   </span>
+                  <p className="m-0 text-lg font-semibold text-white">
+                    {selectedEmployee.status}
+                    <span className="ml-1.5 text-sm font-medium text-zinc-500">
+                      {selectedEmployee.work_mode}
+                    </span>
+                  </p>
                 </div>
               </div>
 
-              {/* Late Arrival Notice inside Modal if applicable */}
-              {selectedEmployee.anomalies && selectedEmployee.anomalies.some(a => a.toLowerCase().includes('late')) && (
-                <div className="p-2.5 px-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs text-amber-900">
-                  <span className="font-semibold text-[11px]">
-                    Late Arrival: Checked in after shift grace window ({selectedEmployee.punch_in})
-                  </span>
-                  <span className="font-bold text-[10px] bg-amber-200/80 text-amber-950 px-2 py-0.5 rounded">
-                    Late
-                  </span>
-                </div>
+              {selectedEmployee.anomalies?.some((a) => a.toLowerCase().includes('late')) && (
+                <p className="m-0 border-l-2 border-amber-400/70 pl-3 text-[12px] leading-relaxed text-amber-200/90">
+                  Checked in after shift grace window ({selectedEmployee.punch_in}).
+                </p>
               )}
 
-              {/* Hourly Activity Heatstrip — hidden for now (keep code for later restore)
-              <div className="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/90 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                    <BarChart2 size={15} className="text-emerald-600" />
-                    Hourly Activity Heatstrip (Intune / Defender Telemetry)
+              <div>
+                <div className="mb-3 flex items-end justify-between gap-3 border-b border-white/10 pb-2">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                    IP telemetry
                   </span>
-                  <span className="text-[10px] text-slate-400 font-mono">09:00 AM – 06:00 PM</span>
-                </div>
-
-                <div className="grid grid-cols-9 gap-1.5 pt-1">
-                  {getHourlyBreakdown(selectedEmployee).map((h, i) => {
-                    const isZeroActive = h.active === 0;
-                    const isLowActive = h.active > 0 && h.active < 20;
-
-                    return (
-                      <div key={i} className="text-center group relative">
-                        <div className="text-[9px] font-mono text-slate-400 mb-1">{h.hour}</div>
-                        <div className="h-12 w-full rounded-md bg-slate-200/80 overflow-hidden flex flex-col justify-end p-0.5 shadow-2xs">
-                          <div 
-                            style={{ height: `${(h.active / 60) * 100}%` }}
-                            className={`w-full rounded-sm transition-all ${
-                              isZeroActive 
-                                ? 'h-0' 
-                                : isLowActive 
-                                ? 'bg-amber-400' 
-                                : 'bg-emerald-500'
-                            }`}
-                          />
-                        </div>
-                        <div className="text-[9px] font-bold text-slate-700 mt-1">
-                          {h.active}m
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center justify-between pt-2 text-[10px] text-slate-600 border-t border-slate-200/60 font-medium">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" /> Active Focus
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" /> Partial / Intermittent
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" /> Zero Input (Ghost Gap)
-                  </span>
-                </div>
-              </div>
-              */}
-
-              {/* Primary IP + per-pulse Intune IPs */}
-              <div className="bg-white rounded-2xl p-3.5 border border-slate-200/90 space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800">IP Telemetry</span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     {selectedEmployee.office_ip_anchored && (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        Office Anchored
-                      </span>
+                      <span className="text-[10px] font-semibold text-emerald-400">Office anchored</span>
                     )}
-                    <code className="font-mono text-[10px] text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                    <code className="font-mono text-[11px] text-zinc-400">
                       {selectedEmployee.primary_ip || '—'}
                     </code>
                   </div>
                 </div>
-                <div className="max-h-36 overflow-y-auto space-y-1">
+
+                <div className="max-h-48 overflow-y-auto">
                   {(Array.isArray(selectedEmployee.swipes) ? selectedEmployee.swipes : []).length > 0 ? (
-                    selectedEmployee.swipes.map((s, idx) => {
-                      const swipe = typeof s === 'object' ? s : { time: s, ip: selectedEmployee.primary_ip };
-                      return (
-                        <div key={idx} className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px]">
-                          <span className="font-mono font-semibold text-slate-800">{swipe.time || '—'}</span>
-                          <span className="text-slate-400 truncate max-w-[100px] px-2">{swipe.app || ''}</span>
-                          <code className="font-mono text-slate-600">{swipe.ip || '—'}</code>
-                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-black border ${
-                            swipe.is_office
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-amber-50 text-amber-800 border-amber-200'
-                          }`}>
-                            {swipe.is_office ? (swipe.location || 'Office') : 'Remote'}
-                          </span>
-                        </div>
-                      );
-                    })
+                    <ul className="m-0 list-none space-y-0 p-0">
+                      {selectedEmployee.swipes.map((s, idx) => {
+                        const swipe = typeof s === 'object' ? s : { time: s, ip: selectedEmployee.primary_ip };
+                        return (
+                          <li
+                            key={idx}
+                            className="flex items-center gap-3 border-b border-white/5 py-2.5 text-[12px] last:border-b-0"
+                          >
+                            <span className="w-[4.5rem] shrink-0 font-mono font-semibold tabular-nums text-white">
+                              {swipe.time || '—'}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-zinc-500">
+                              {swipe.app || 'Microsoft 365'}
+                            </span>
+                            <code className="shrink-0 font-mono text-[11px] text-zinc-400">
+                              {swipe.ip || '—'}
+                            </code>
+                            <span
+                              className={`shrink-0 text-[10px] font-semibold ${
+                                swipe.is_office ? 'text-emerald-400' : 'text-amber-400'
+                              }`}
+                            >
+                              {swipe.is_office ? (swipe.location || 'Office') : 'Remote'}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   ) : (
-                    <div className="text-center text-[11px] text-slate-400 py-2">No per-pulse IP data for this day yet.</div>
+                    <p className="m-0 py-4 text-center text-[12px] text-zinc-600">
+                      No per-pulse IP data for this day yet.
+                    </p>
                   )}
                 </div>
               </div>
-
             </div>
 
-            {/* Modal Footer */}
-            <div className="p-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end px-4">
+            <div className="relative z-10 flex justify-end border-t border-white/10 px-5 py-3">
               <button
                 type="button"
                 onClick={() => setSelectedEmployee(null)}
-                className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                className="inline-flex h-9 items-center bg-white px-4 text-xs font-semibold text-black transition hover:bg-zinc-200"
               >
                 Close
               </button>
             </div>
-
           </div>
         </div>,
         document.body

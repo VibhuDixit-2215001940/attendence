@@ -88,8 +88,8 @@ export default function Header({
       : 'bg-emerald-100 text-emerald-800';
 
   return (
-    <header className="relative z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/90 md:border-b-[3px] md:border-[#606060] px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 shrink-0 shadow-xs">
-      
+    <header className="relative z-50 shrink-0 border-b border-white/10 bg-transparent px-3 sm:px-6 py-2 sm:py-2.5">
+      <div className="relative z-50 rounded-2xl border border-white/25 bg-white/95 shadow-sm backdrop-blur-sm px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3">
       {/* Left: Attendance Logo & Tagline */}
       <div className="flex items-center gap-3 sm:gap-4 relative z-10">
         <Logo />
@@ -286,6 +286,7 @@ export default function Header({
           )}
         </div>
 
+      </div>
       </div>
 
     </header>

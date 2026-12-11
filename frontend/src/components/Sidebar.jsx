@@ -10,7 +10,6 @@ import {
   ShieldAlert,
   Laptop
 } from 'lucide-react';
-
 export default function Sidebar({ 
   activeTab, 
   onSelectTab, 
@@ -106,7 +105,7 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="side-rail hidden md:flex w-[205px] shrink-0 bg-white/80 backdrop-blur-md border-r border-slate-200/90 p-2.5 flex-col z-20 overflow-hidden h-full">
+    <aside className="side-rail relative hidden md:flex w-[205px] shrink-0 m-2 mr-0 rounded-2xl border border-white/25 bg-white/95 backdrop-blur-sm shadow-sm p-2.5 flex-col z-20 overflow-hidden h-[calc(100%-1rem)]">
       <div className="side-rail__glow" aria-hidden="true" />
       <div className="side-rail__line" aria-hidden="true" />
 

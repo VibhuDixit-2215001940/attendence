@@ -9,6 +9,7 @@ import {
   Shield 
 } from 'lucide-react';
 import { api } from '../services/api';
+import WavesCard from './WavesCard';
 
 export default function UploadModal({ isOpen, onClose, onSuccess }) {
   const [file, setFile] = useState(null);
@@ -64,7 +65,10 @@ export default function UploadModal({ isOpen, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <WavesCard
+        className="bg-white/80 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         {/* Header */}
         <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -174,7 +178,7 @@ export default function UploadModal({ isOpen, onClose, onSuccess }) {
           </button>
         </div>
 
-      </div>
+      </WavesCard>
     </div>
   );
 }

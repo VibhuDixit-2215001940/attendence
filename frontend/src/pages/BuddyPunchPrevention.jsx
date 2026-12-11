@@ -17,6 +17,7 @@ import {
 import { api } from '../services/api';
 import { formatDateDisplay } from '../utils/dateFormat';
 import DateDayPicker from '../components/DateDayPicker';
+import Lightfall from '../components/Lightfall';
 
 function unwrapCleanMaxLabel(raw) {
   const s = String(raw || '').trim();
@@ -385,192 +386,210 @@ export default function BuddyPunchPrevention({
 
       </div>
 
-      {/* CleanMax DPR Forensic Review Modal */}
+      {/* Device compliance / buddy-punch detail modal */}
       {inspectingRecord && createPortal(
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 overflow-y-auto animate-in fade-in duration-150"
           onClick={() => setInspectingRecord(null)}
         >
-          <div 
-            className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+          <div
+            className="relative w-full max-w-lg my-auto overflow-hidden border border-white/10 bg-black text-white shadow-2xl animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
-            
-            {/* Modal Header — close via X only */}
-            <div className="bg-[#192b1e] text-white px-5 py-4 flex items-center justify-between border-b-2 border-emerald-500 shrink-0">
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <ShieldAlert size={13} className="text-emerald-400" />
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
-                    {inspectingRecord.category === 'buddy_punch' ? 'Buddy Punch Detail' : 'Device Compliance Detail'}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-white tracking-tight leading-tight mt-0.5">
-                  {inspectingRecord.name}
-                </h3>
-                <p className="text-[11px] text-slate-300 font-medium">
-                  {inspectingRecord.department}
-                </p>
+            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+              <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+                <Lightfall
+                  colors={['#ffffff']}
+                  backgroundColor="#000000"
+                  speed={0.18}
+                  streakCount={1}
+                  streakWidth={0.55}
+                  twinkle={0.15}
+                  backgroundGlow={0.06}
+                  headGlow={0.45}
+                  bloom={0.2}
+                  mouseInteraction={false}
+                  holdToWarp={false}
+                  intro={false}
+                  streakLength={1}
+                  density={0.28}
+                  glow={0.55}
+                  depth={0.35}
+                  zoom={3}
+                  lens={0.25}
+                  fade={0.15}
+                  lightMode={false}
+                  dpr={1}
+                />
               </div>
-              <button 
-                onClick={() => setInspectingRecord(null)}
-                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer transition-colors"
-                title="Close (Esc)"
-              >
-                <X size={16} />
-              </button>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.72) 45%, rgba(0,0,0,0.82) 100%)',
+                }}
+              />
             </div>
 
-            {/* Modal Body */}
-            <div className="p-4.5 space-y-3.5 overflow-y-auto no-scrollbar">
-              {(() => {
-                const isBuddy = inspectingRecord.category === 'buddy_punch';
-                const issueLines = uniqueText(
-                  inspectingRecord.detected_primary,
-                  inspectingRecord.detected_secondary,
-                  inspectingRecord.anomaly_note,
-                  inspectingRecord.anomaly_type,
-                );
-                const issueTitle = issueLines[0] || (isBuddy ? 'Buddy punch suspected' : 'Compliance alert');
-                const issueDetail = issueLines.slice(1).join(' · ') || null;
-                const detectedBlob = `${inspectingRecord.detected_primary || ''} ${inspectingRecord.detected_secondary || ''}`.toLowerCase();
-                const isMobile = /iphone|android|mobile|safari|ios/.test(detectedBlob);
+            {(() => {
+              const isBuddy = inspectingRecord.category === 'buddy_punch';
+              const issueLines = uniqueText(
+                inspectingRecord.detected_primary,
+                inspectingRecord.detected_secondary,
+                inspectingRecord.anomaly_note,
+                inspectingRecord.anomaly_type,
+              );
+              const issueTitle = issueLines[0] || (isBuddy ? 'Buddy punch suspected' : 'Compliance alert');
+              const issueDetail = issueLines.slice(1).join(' · ') || null;
+              const detectedBlob = `${inspectingRecord.detected_primary || ''} ${inspectingRecord.detected_secondary || ''}`.toLowerCase();
+              const isMobile = /iphone|android|mobile|safari|ios/.test(detectedBlob);
 
-                return (
-                  <>
-                    <div className={`p-3 rounded-xl border flex items-start gap-3 ${
-                      isBuddy ? 'bg-rose-50/80 border-rose-200/90' : 'bg-amber-50/80 border-amber-200/90'
-                    }`}>
-                      <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 shadow-2xs ${
-                        isBuddy
-                          ? 'bg-rose-100/90 border-rose-200 text-rose-700'
-                          : 'bg-amber-100/90 border-amber-200 text-amber-700'
-                      }`}>
-                        {isBuddy ? <ShieldAlert size={14} /> : <AlertTriangle size={14} />}
+              return (
+                <>
+                  <div className="relative z-10 flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+                    <div className="min-w-0">
+                      <p className="m-0 text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-400">
+                        {isBuddy ? 'Buddy punch detail' : 'Device compliance detail'}
+                      </p>
+                      <h3 className="mt-1.5 mb-0 truncate text-xl font-semibold tracking-tight text-white drop-shadow-sm">
+                        {inspectingRecord.name}
+                      </h3>
+                      <p className="mt-1 mb-0 text-[13px] text-zinc-400">
+                        {inspectingRecord.department || '—'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setInspectingRecord(null)}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center text-zinc-400 transition hover:text-white"
+                      title="Close"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  <div className="relative z-10 space-y-6 px-5 py-5 max-h-[70vh] overflow-y-auto no-scrollbar">
+                    <div
+                      className={`border-l-2 pl-3 ${
+                        isBuddy ? 'border-rose-400/80' : 'border-amber-400/80'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13px] font-semibold text-white">{issueTitle}</span>
+                        <span
+                          className={`text-[10px] font-semibold uppercase tracking-wider ${
+                            isBuddy ? 'text-rose-400' : 'text-amber-400'
+                          }`}
+                        >
+                          {isBuddy ? 'Buddy punch' : 'Compliance'}
+                        </span>
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`text-xs font-bold ${isBuddy ? 'text-rose-900' : 'text-amber-900'}`}>
-                            {issueTitle}
-                          </span>
-                          <span className={`text-[10px] uppercase font-semibold px-1.5 py-0.2 rounded font-mono ${
-                            isBuddy
-                              ? 'bg-rose-200/60 text-rose-900'
-                              : 'bg-amber-200/60 text-amber-900'
-                          }`}>
-                            {isBuddy ? 'Buddy Punch' : 'Compliance'}
-                          </span>
-                        </div>
-                        {issueDetail && (
-                          <p className={`text-[11px] leading-snug mt-0.5 ${isBuddy ? 'text-rose-800' : 'text-amber-800'}`}>
-                            {issueDetail}
-                          </p>
-                        )}
-                        {isBuddy && (inspectingRecord.signer_upn || inspectingRecord.device_owner_upn) && (
-                          <p className="text-[10px] text-rose-900/80 font-mono mt-1.5 leading-snug">
-                            {inspectingRecord.signer_upn || 'signer?'}
-                            {' → used device of → '}
-                            {inspectingRecord.device_owner_upn || 'owner?'}
-                          </p>
-                        )}
-                      </div>
+                      {issueDetail && (
+                        <p className={`mt-1 mb-0 text-[12px] leading-relaxed ${isBuddy ? 'text-rose-200/90' : 'text-amber-200/90'}`}>
+                          {issueDetail}
+                        </p>
+                      )}
+                      {isBuddy && (inspectingRecord.signer_upn || inspectingRecord.device_owner_upn) && (
+                        <p className="mt-2 mb-0 font-mono text-[11px] text-zinc-400">
+                          {inspectingRecord.signer_upn || 'signer?'}
+                          {' → used device of → '}
+                          {inspectingRecord.device_owner_upn || 'owner?'}
+                        </p>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 text-xs flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                              <Laptop size={13} className="text-emerald-700" />
-                              <span>Authorized Device</span>
-                            </div>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded-full border border-emerald-200">
-                              <CheckCircle2 size={10} className="text-emerald-600" /> Assigned
-                            </span>
-                          </div>
-
-                          <div className="mt-2.5">
-                            <div className="font-bold text-slate-900 text-xs whitespace-normal break-words">
-                              {inspectingRecord.assigned_primary}
-                            </div>
-                            {inspectingRecord.assigned_secondary && (
-                              <div className="mt-1.5 flex items-start gap-1.5 px-2 py-1 bg-white rounded-lg border border-slate-200 text-[10px] font-mono text-slate-700 shadow-2xs">
-                                <Cpu size={11} className="text-slate-400 shrink-0 mt-0.5" />
-                                <span className="whitespace-normal break-all">{inspectingRecord.assigned_secondary}</span>
-                              </div>
-                            )}
-                          </div>
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                      <div>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                            <Laptop size={12} className="text-emerald-400" />
+                            Authorized device
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
+                            <CheckCircle2 size={11} /> Assigned
+                          </span>
                         </div>
-
-                        <div className="pt-2.5 mt-2.5 border-t border-slate-200/80 flex items-center gap-1 text-[10px] text-emerald-800 font-semibold">
-                          <ShieldCheck size={12} className="text-emerald-600 shrink-0" />
-                          <span>Intune-registered asset</span>
-                        </div>
+                        <p className="m-0 text-[14px] font-semibold break-words text-white">
+                          {inspectingRecord.assigned_primary}
+                        </p>
+                        {inspectingRecord.assigned_secondary && (
+                          <p className="mt-1.5 mb-0 flex items-start gap-1.5 font-mono text-[11px] text-zinc-500">
+                            <Cpu size={11} className="mt-0.5 shrink-0" />
+                            <span className="break-all">{inspectingRecord.assigned_secondary}</span>
+                          </p>
+                        )}
+                        <p className="mt-3 mb-0 inline-flex items-center gap-1.5 text-[11px] text-emerald-400/90">
+                          <ShieldCheck size={12} />
+                          Intune-registered asset
+                        </p>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-amber-50/40 border border-amber-200 text-xs flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between pb-2 border-b border-amber-200/80">
-                            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                              {isMobile ? (
-                                <Smartphone size={13} className="text-amber-700" />
-                              ) : (
-                                <Laptop size={13} className="text-amber-700" />
-                              )}
-                              <span>Detected Issue</span>
-                            </div>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-800 bg-rose-100/70 px-2 py-0.5 rounded-full border border-rose-200">
-                              <AlertCircle size={10} className="text-rose-600" /> Flagged
-                            </span>
-                          </div>
-
-                          <div className="mt-2.5">
-                            <div className="font-bold text-slate-900 text-xs whitespace-normal break-words">
-                              {inspectingRecord.detected_primary}
-                            </div>
-                            {inspectingRecord.detected_secondary && (
-                              <div className="mt-1.5 flex items-start gap-1.5 px-2 py-1 bg-white rounded-lg border border-amber-200/80 text-[10px] text-amber-950 shadow-2xs">
-                                <AlertTriangle size={11} className="text-amber-600 shrink-0 mt-0.5" />
-                                <span className="whitespace-normal break-words leading-snug">{inspectingRecord.detected_secondary}</span>
-                              </div>
+                      <div>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                            {isMobile ? (
+                              <Smartphone size={12} className="text-amber-400" />
+                            ) : (
+                              <Laptop size={12} className="text-amber-400" />
                             )}
-                          </div>
+                            Detected issue
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-400">
+                            <AlertCircle size={11} /> Flagged
+                          </span>
                         </div>
-
-                        <div className="pt-2.5 mt-2.5 border-t border-amber-200/80 flex items-start gap-1 text-[10px] text-amber-900 font-medium">
-                          <ShieldAlert size={12} className="text-amber-600 shrink-0 mt-0.5" />
-                          <span className="whitespace-normal break-words leading-snug">
+                        <p className="m-0 text-[14px] font-semibold break-words text-white">
+                          {inspectingRecord.detected_primary}
+                        </p>
+                        {inspectingRecord.detected_secondary && (
+                          <p className="mt-1.5 mb-0 flex items-start gap-1.5 text-[11px] leading-snug text-amber-200/85">
+                            <AlertTriangle size={11} className="mt-0.5 shrink-0" />
+                            <span className="break-words">{inspectingRecord.detected_secondary}</span>
+                          </p>
+                        )}
+                        <p className="mt-3 mb-0 inline-flex items-start gap-1.5 text-[11px] text-zinc-500">
+                          <ShieldAlert size={12} className="mt-0.5 shrink-0 text-amber-400" />
+                          <span className="break-words">
                             {inspectingRecord.anomaly_type || 'Device compliance alert'}
                           </span>
-                        </div>
+                        </p>
                       </div>
                     </div>
 
-                    <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-200/90 text-xs divide-y divide-slate-200/70">
-                      <div className="flex items-center justify-between py-1.5 first:pt-0">
-                        <span className="flex items-center gap-1.5 text-slate-500 text-[11px] font-medium">
-                          <Clock size={13} className="text-slate-400" />
-                          Punch Timestamp
+                    <div className="space-y-0 border-t border-white/10 pt-1">
+                      <div className="flex items-center justify-between gap-3 border-b border-white/5 py-2.5">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
+                          <Clock size={13} />
+                          Punch timestamp
                         </span>
-                        <span className="font-bold text-slate-800 text-[11px] font-mono">
+                        <span className="font-mono text-[12px] font-semibold tabular-nums text-white">
                           {inspectingRecord.punch_time}
                         </span>
                       </div>
-
-                      <div className="flex items-center justify-between py-1.5 last:pb-0">
-                        <span className="flex items-center gap-1.5 text-slate-500 text-[11px] font-medium">
-                          <Globe size={13} className="text-slate-400" />
+                      <div className="flex items-center justify-between gap-3 py-2.5">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
+                          <Globe size={13} />
                           Network IP
                         </span>
-                        <span className="font-bold text-slate-800 text-[11px] font-mono">
+                        <span className="font-mono text-[12px] font-semibold text-white">
                           {inspectingRecord.ip_address}
                         </span>
                       </div>
                     </div>
-                  </>
-                );
-              })()}
-            </div>
+                  </div>
+
+                  <div className="relative z-10 flex justify-end border-t border-white/10 px-5 py-3">
+                    <button
+                      type="button"
+                      onClick={() => setInspectingRecord(null)}
+                      className="inline-flex h-9 items-center bg-white px-4 text-xs font-semibold text-black transition hover:bg-zinc-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>,
         document.body

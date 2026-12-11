@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Clock, Calendar, CheckCircle, AlertTriangle, FileText } from 'lucide-react';
 import { api } from '../services/api';
+import WavesCard from './WavesCard';
 
 export default function RegularizeModal({ isOpen, onClose, employee, selectedDate, onSuccess }) {
   const [date, setDate] = useState(selectedDate || '2026-10-14');
@@ -56,8 +57,8 @@ export default function RegularizeModal({ isOpen, onClose, employee, selectedDat
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto animate-in fade-in duration-150"
       onClick={onClose}
     >
-      <div 
-        className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] my-auto animate-in zoom-in-95 duration-150"
+      <WavesCard
+        className="bg-white/80 rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] my-auto animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         
@@ -223,7 +224,7 @@ export default function RegularizeModal({ isOpen, onClose, employee, selectedDat
 
           </form>
         )}
-      </div>
+      </WavesCard>
     </div>,
     document.body
   );

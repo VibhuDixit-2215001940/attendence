@@ -13,6 +13,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { formatDateDisplay } from '../utils/dateFormat';
+import WavesCard from './WavesCard';
 
 export default function ExportModal({ isOpen, onClose, selectedDate, matrixData, dailyRecords = [] }) {
   const [downloadSuccess, setDownloadSuccess] = useState(null);
@@ -182,8 +183,8 @@ export default function ExportModal({ isOpen, onClose, selectedDate, matrixData,
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
       onClick={onClose}
     >
-      <div 
-        className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden text-slate-800"
+      <WavesCard
+        className="bg-white/80 rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden text-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         
@@ -346,7 +347,7 @@ export default function ExportModal({ isOpen, onClose, selectedDate, matrixData,
           </button>
         </div>
 
-      </div>
+      </WavesCard>
     </div>
   );
 }

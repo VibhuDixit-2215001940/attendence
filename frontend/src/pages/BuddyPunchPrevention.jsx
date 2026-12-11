@@ -194,10 +194,10 @@ export default function BuddyPunchPrevention({
     <div className="space-y-4 mb-6">
       
       {/* CleanMax DPR Unified Panel Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="cm-glass rounded-2xl overflow-hidden">
         
         {/* Top Search & Filter Toolbar matching CleanMax DPR ProjectListPage */}
-        <div className="px-3.5 py-2.5 sm:px-4 border-b border-slate-200/80 bg-white/50 flex flex-col md:flex-row md:items-center justify-between gap-2.5 xl:gap-4 shrink-0">
+        <div className="px-3.5 py-2.5 sm:px-4 border-b border-white/10 bg-black/25 flex flex-col md:flex-row md:items-center justify-between gap-2.5 xl:gap-4 shrink-0">
           
           {/* 1. Left: Search Input in CleanMax DPR style */}
           <div className="relative flex-1 min-w-[180px] max-w-xs lg:max-w-sm">

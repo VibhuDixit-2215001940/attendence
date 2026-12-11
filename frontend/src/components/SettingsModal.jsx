@@ -275,7 +275,7 @@ export default function SettingsModal({ isOpen, onClose, onUpdated }) {
       onClick={onClose}
     >
       <WavesCard
-        className="bg-white/80 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col"
+        className="rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         

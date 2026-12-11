@@ -32,40 +32,105 @@ import {
   prefetchMatrixPages,
 } from '../utils/matrixCache';
 
+/** Delayed tooltip above the target — avoids covering row data (native title sits on the cursor). */
+function HoverTip({ label, children, delayMs = 480, className = '' }) {
+  const anchorRef = useRef(null);
+  const timerRef = useRef(null);
+  const [tip, setTip] = useState(null);
+
+  const hideTip = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setTip(null);
+  };
+
+  const schedule = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      const el = anchorRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const pad = 10;
+      let left = r.left + r.width / 2;
+      left = Math.min(window.innerWidth - pad, Math.max(pad, left));
+      const above = r.top > 56;
+      setTip({
+        left,
+        top: above ? r.top - 8 : r.bottom + 8,
+        place: above ? 'above' : 'below',
+      });
+    }, delayMs);
+  };
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={anchorRef}
+        className={className}
+        onMouseEnter={schedule}
+        onMouseLeave={hideTip}
+        onFocus={schedule}
+        onBlur={hideTip}
+      >
+        {children}
+      </div>
+      {tip &&
+        createPortal(
+          <div
+            role="tooltip"
+            className={`pointer-events-none fixed z-[400] max-w-[240px] rounded-md border border-white/15 bg-[rgba(12,18,30,0.96)] px-2.5 py-1.5 text-[11px] font-medium leading-snug text-slate-100 shadow-lg ${
+              tip.place === 'above' ? '-translate-x-1/2 -translate-y-full' : '-translate-x-1/2'
+            }`}
+            style={{ top: tip.top, left: tip.left }}
+          >
+            {label}
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
 const STATUS_CONFIG = {
   P: {
     label: 'Present',
-    bg: 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-emerald-300 font-bold',
+    bg: 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-400/30 font-bold',
     description: 'Full day (≥ 8 hrs), on-time'
   },
   L: {
     label: 'Late',
-    bg: 'bg-amber-100 hover:bg-amber-200 text-amber-800 border-amber-300 font-bold',
+    bg: 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-400/30 font-bold',
     description: 'First sign-in after shift grace period'
   },
   HD: {
     label: 'Half Day',
-    bg: 'bg-orange-100 hover:bg-orange-200 text-orange-800 border-orange-300 font-bold',
+    bg: 'bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border-orange-400/30 font-bold',
     description: 'Active session between 4h - 8h'
   },
   WFH: {
     label: 'WFH',
-    bg: 'bg-blue-100 hover:bg-blue-200 text-blue-800 border-blue-300 font-bold',
+    bg: 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border-blue-400/30 font-bold',
     description: 'Authenticated from residential IP'
   },
   A: {
     label: 'Absent',
-    bg: 'bg-rose-100 hover:bg-rose-200 text-rose-800 border-rose-300 font-bold',
+    bg: 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-rose-400/30 font-bold',
     description: 'Zero sign-in telemetry on workday'
   },
   WO: {
     label: 'Weekend',
-    bg: 'bg-slate-100 text-slate-400 border-slate-200 font-normal',
+    bg: 'bg-white/5 text-slate-400 border-white/10 font-normal',
     description: 'Scheduled weekly day off'
   },
   '—': {
     label: 'Upcoming',
-    bg: 'bg-slate-50 hover:bg-slate-100 text-slate-400 border-slate-200/90 font-normal',
+    bg: 'bg-white/[0.03] hover:bg-white/5 text-slate-500 border-white/10 font-normal',
     description: 'Upcoming scheduled workday'
   }
 };
@@ -419,24 +484,25 @@ export default function AttendanceMatrix({
 
   return (
     <WavePanel
-      className={`rounded-2xl shadow-2xs overflow-hidden mb-6 relative ${loading ? 'opacity-90' : ''}`}
+      className={`rounded-2xl overflow-hidden mb-6 relative ${loading ? 'opacity-90' : ''}`}
       variant="glow"
+      waves={false}
     >
       {loading && (
-        <div className="absolute inset-0 z-30 bg-white/40 flex items-start justify-center pt-24 pointer-events-none">
-          <div className="flex items-center gap-2 bg-white border border-slate-200 shadow-sm rounded-full px-3 py-1.5 text-xs font-bold text-slate-600">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+        <div className="absolute inset-0 z-30 bg-black/35 flex items-start justify-center pt-24 pointer-events-none">
+          <div className="flex items-center gap-2 bg-[rgba(12,18,30,0.92)] border border-white/15 shadow-sm rounded-full px-3 py-1.5 text-xs font-bold text-slate-200">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-300" />
             Updating page…
           </div>
         </div>
       )}
       
-      {/* Top Filter & Search Controls (CleanMax Action Row style) */}
-      <div className="p-3 border-b border-slate-200/80 flex items-center gap-2.5 bg-slate-50/50 relative z-40 flex-nowrap">
+      {/* Top Filter & Search Controls — px-4 clears rounded-2xl corner clip */}
+      <div className="px-4 py-3 border-b border-white/10 flex items-center gap-2.5 bg-black/25 relative z-40 flex-nowrap">
         
         <div className="flex items-center space-x-2 shrink-0">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" />
             <input 
               type="text"
               placeholder="Search name, ID, role, city..."
@@ -445,7 +511,7 @@ export default function AttendanceMatrix({
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="pl-8 pr-7 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 w-44 sm:w-52 font-medium transition-all"
+              className="pl-8 pr-7 py-1.5 text-xs rounded-xl border border-white/12 bg-black/35 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400/50 w-44 sm:w-52 font-medium transition-all placeholder:text-slate-500"
             />
             {searchTerm && (
               <button
@@ -467,10 +533,10 @@ export default function AttendanceMatrix({
             <button
               type="button"
               onClick={toggleDeptDropdown}
-              className={`inline-flex items-center space-x-1.5 text-xs rounded-xl border bg-white px-2.5 py-1.5 transition-all cursor-pointer font-semibold shadow-2xs select-none ${
+              className={`inline-flex items-center space-x-1.5 text-xs rounded-xl border bg-white/5 px-2.5 py-1.5 transition-all cursor-pointer font-semibold select-none ${
                 isDeptDropdownOpen 
-                  ? 'border-indigo-500 ring-2 ring-indigo-500/20 text-slate-900' 
-                  : 'border-slate-200 text-slate-700 hover:border-slate-300 hover:text-slate-900'
+                  ? 'border-indigo-400/50 ring-2 ring-indigo-500/20 text-slate-100' 
+                  : 'border-white/12 text-slate-300 hover:border-white/25 hover:text-slate-100'
               }`}
               title="Filter by Department"
             >
@@ -487,7 +553,7 @@ export default function AttendanceMatrix({
             {isDeptDropdownOpen && (
               <div 
                 ref={dropdownMenuRef}
-                className="absolute left-0 top-full mt-1.5 w-60 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 max-h-64 overflow-y-auto no-scrollbar"
+                className="absolute left-0 top-full mt-1.5 w-60 cm-glass-strong rounded-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 max-h-64 overflow-y-auto no-scrollbar"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -507,8 +573,8 @@ export default function AttendanceMatrix({
                       }}
                       className={`w-full text-left px-3 py-1.5 text-xs flex items-center justify-between transition-colors cursor-pointer ${
                         isSelected 
-                          ? 'bg-indigo-50 text-indigo-800 font-bold' 
-                          : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium'
+                          ? 'bg-indigo-500/20 text-indigo-100 font-bold' 
+                          : 'text-slate-300 hover:bg-white/5 hover:text-slate-100 font-medium'
                       }`}
                     >
                       <span className="truncate">{dept}</span>
@@ -523,14 +589,14 @@ export default function AttendanceMatrix({
           </div>
 
           {/* Week View Switcher Toggle */}
-          <div className="flex items-center bg-slate-200/70 p-0.5 rounded-xl border border-slate-200/90 text-[11px] shrink-0">
+          <div className="flex items-center bg-white/5 p-0.5 rounded-xl border border-white/12 text-[11px] shrink-0">
             <button
               type="button"
               onClick={collapseAllWeeks}
               className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                 !hasAnyExpanded 
-                  ? 'bg-white text-indigo-800 shadow-2xs' 
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/30' 
+                  : 'text-slate-400 hover:text-slate-100 border border-transparent'
               }`}
               title="Group columns into clean week-by-week summaries"
             >
@@ -541,8 +607,8 @@ export default function AttendanceMatrix({
               onClick={expandAllWeeks}
               className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                 allWeeksExpanded 
-                  ? 'bg-white text-indigo-800 shadow-2xs' 
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/30' 
+                  : 'text-slate-400 hover:text-slate-100 border border-transparent'
               }`}
               title="Expand all 31 individual days"
             >
@@ -553,15 +619,15 @@ export default function AttendanceMatrix({
           {/* Export CSV fixed right next to Week View / All Days */}
           <button
             onClick={exportCsv}
-            className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 hover:text-indigo-800 text-xs font-semibold shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-indigo-500/15 hover:border-indigo-400/30 text-slate-200 hover:text-indigo-100 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-indigo-600" />
+            <Download className="w-3.5 h-3.5 text-indigo-300" />
             <span>Export CSV</span>
           </button>
         </div>
 
         {/* Subtle divider */}
-        <div className="h-5 w-px bg-slate-200 shrink-0" />
+        <div className="h-5 w-px bg-white/15 shrink-0" />
 
         {/* Status filter pills — filter matrix employees by TODAY's status */}
         <div className="flex items-center flex-nowrap gap-1.5 flex-1 min-w-0 overflow-x-auto matrix-scroll py-0.5">
@@ -578,10 +644,10 @@ export default function AttendanceMatrix({
                 setStatusFilter(prev => (prev === key ? '' : key));
                 setCurrentPage(1);
               }}
-              className={`flex items-center space-x-1 text-[11px] px-2 py-0.5 rounded-lg border shadow-2xs whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`flex items-center space-x-1 text-[11px] px-2 py-0.5 rounded-lg border whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-indigo-50 border-indigo-400 text-indigo-900 ring-2 ring-indigo-500/20'
-                  : 'text-slate-600 bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50'
+                  ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-100 ring-2 ring-indigo-500/20'
+                  : 'text-slate-300 bg-white/5 border-white/12 hover:border-white/25 hover:bg-white/[0.08]'
               }`}
             >
               <span className={`min-w-[16px] h-4 px-1 rounded text-center text-[9px] font-extrabold border flex items-center justify-center ${config.bg}`}>
@@ -600,14 +666,14 @@ export default function AttendanceMatrix({
               setStatusFilter(prev => (prev === 'L' ? '' : 'L'));
               setCurrentPage(1);
             }}
-            className={`flex items-center space-x-1.5 text-[11px] px-2 py-0.5 rounded-lg border shadow-2xs whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+            className={`flex items-center space-x-1.5 text-[11px] px-2 py-0.5 rounded-lg border whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               statusFilter === 'L'
-                ? 'bg-amber-50 border-amber-400 text-amber-900 ring-2 ring-amber-500/20'
-                : 'text-slate-600 bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50'
+                ? 'bg-amber-500/20 border-amber-400/40 text-amber-100 ring-2 ring-amber-500/20'
+                : 'text-slate-300 bg-white/5 border-white/12 hover:border-white/25 hover:bg-white/[0.08]'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-amber-500 border border-amber-600/30 shrink-0 inline-block shadow-2xs" />
-            <span className={`font-medium ${statusFilter === 'L' ? 'font-bold text-amber-900' : 'text-slate-700'}`}>Late Pip</span>
+            <span className="w-2 h-2 rounded-full bg-amber-500 border border-amber-600/30 shrink-0 inline-block" />
+            <span className={`font-medium ${statusFilter === 'L' ? 'font-bold text-amber-200' : 'text-slate-300'}`}>Late Pip</span>
           </button>
 
           {statusFilter && (
@@ -617,7 +683,7 @@ export default function AttendanceMatrix({
                 setStatusFilter('');
                 setCurrentPage(1);
               }}
-              className="flex items-center space-x-1 text-[11px] px-2 py-0.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              className="flex items-center space-x-1 text-[11px] px-2 py-0.5 rounded-lg border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-slate-100 font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               title="Clear today's status filter"
             >
               <X className="w-3 h-3" />
@@ -628,23 +694,23 @@ export default function AttendanceMatrix({
 
       </div>
 
-      {/* Main Attendance Matrix Table */}
+      {/* Main Attendance Matrix Table — sticky cols without backdrop-filter (avoids left clip bug) */}
       <div className="overflow-x-auto matrix-scroll">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             {hasAnyExpanded ? (
               <>
                 {/* Two-tier Tier 1: Fixed headers & Week overview */}
-                <tr className="bg-slate-100/90 border-b border-slate-200/90">
-                  <th rowSpan={2} className="sticky left-0 z-30 bg-slate-100 p-3 min-w-[210px] max-w-[240px] font-bold text-slate-700 border-r border-slate-200 shadow-xs">
+                <tr className="bg-black/40 border-b border-white/10">
+                  <th rowSpan={2} className="sticky left-0 z-30 bg-[rgba(10,14,24,0.96)] py-3 pl-4 pr-3 min-w-[210px] max-w-[240px] font-bold text-slate-200 border-r border-white/10">
                     Employee ({totalEmployees})
                   </th>
 
-                  <th rowSpan={2} className="p-2 font-bold text-slate-600 text-center border-r border-slate-200 min-w-[65px]">
+                  <th rowSpan={2} className="p-2 font-bold text-slate-400 text-center border-r border-white/10 min-w-[65px]">
                     Days
                   </th>
                   
-                  <th rowSpan={2} className="p-2 font-bold text-slate-600 text-center border-r border-slate-200 min-w-[70px]">
+                  <th rowSpan={2} className="p-2 font-bold text-slate-400 text-center border-r border-white/10 min-w-[70px]">
                     Total Hrs
                   </th>
 
@@ -655,24 +721,24 @@ export default function AttendanceMatrix({
                         <th
                           key={week.id}
                           colSpan={week.dates.length}
-                          className="p-1.5 text-center border-r border-slate-200 bg-indigo-50/80 border-b border-indigo-200 text-indigo-950 font-bold"
+                          className="p-1.5 text-center border-r border-white/10 bg-indigo-500/15 border-b border-indigo-400/25 text-indigo-100 font-bold"
                         >
                           <div className="flex items-center justify-between px-2">
                             <div className="flex items-center space-x-1.5">
-                              <span className="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span>
-                              <span className="text-xs font-extrabold text-indigo-900">{week.label}</span>
-                              <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-100/90 px-1.5 py-0.5 rounded">
+                              <span className="w-2 h-2 rounded-full bg-indigo-400 inline-block"></span>
+                              <span className="text-xs font-extrabold text-indigo-100">{week.label}</span>
+                              <span className="text-[10px] font-semibold text-indigo-200 bg-indigo-500/25 px-1.5 py-0.5 rounded border border-indigo-400/25">
                                 {week.rangeLabel}
                               </span>
                             </div>
                             <button
                               type="button"
                               onClick={() => toggleWeek(week.id)}
-                              className="text-[10px] font-bold text-slate-600 hover:text-indigo-900 bg-white hover:bg-indigo-100 border border-slate-200 hover:border-indigo-300 px-2 py-0.5 rounded-md flex items-center space-x-1 cursor-pointer transition-colors shadow-2xs"
+                              className="text-[10px] font-bold text-slate-200 hover:text-white bg-white/10 hover:bg-indigo-500/25 border border-white/15 hover:border-indigo-400/35 px-2 py-0.5 rounded-md flex items-center space-x-1 cursor-pointer transition-colors"
                               title={`Collapse ${week.label} to summary`}
                             >
                               <span>Collapse</span>
-                              <ChevronDown className="w-3 h-3 text-slate-500" />
+                              <ChevronDown className="w-3 h-3 text-slate-400" />
                             </button>
                           </div>
                         </th>
@@ -683,19 +749,23 @@ export default function AttendanceMatrix({
                           key={week.id}
                           rowSpan={2}
                           onClick={() => toggleWeek(week.id)}
-                          className="p-2 text-center border-r border-slate-200 bg-slate-50/90 hover:bg-indigo-50/70 cursor-pointer transition-colors min-w-[125px] select-none group"
-                          title={`Click to expand ${week.label} date columns`}
+                          className="p-0 text-center border-r border-white/10 bg-white/[0.04] hover:bg-indigo-500/15 cursor-pointer transition-colors min-w-[125px] select-none group align-middle"
                         >
-                          <div className="flex items-center justify-center space-x-1 text-slate-800 group-hover:text-indigo-700">
-                            <span className="text-xs font-extrabold">{week.label}</span>
-                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-transform group-hover:translate-x-0.5" />
-                          </div>
-                          <div className="text-[10px] text-slate-500 font-medium mt-0.5">
-                            {week.rangeLabel}
-                          </div>
-                          <div className="text-[9px] text-indigo-600 font-bold opacity-0 group-hover:opacity-100 transition-opacity mt-0.5">
-                            Tap to Expand
-                          </div>
+                          <HoverTip
+                            label={`Click to expand ${week.label} date columns`}
+                            className="flex h-full w-full flex-col items-center justify-center p-2"
+                          >
+                            <div className="flex items-center justify-center space-x-1 text-slate-200 group-hover:text-indigo-200">
+                              <span className="text-xs font-extrabold">{week.label}</span>
+                              <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-300 transition-transform group-hover:translate-x-0.5" />
+                            </div>
+                            <div className="text-[10px] text-slate-400 font-medium mt-0.5">
+                              {week.rangeLabel}
+                            </div>
+                            <div className="text-[9px] text-indigo-300 font-bold opacity-0 group-hover:opacity-100 transition-opacity mt-0.5">
+                              Tap to Expand
+                            </div>
+                          </HoverTip>
                         </th>
                       );
                     }
@@ -703,7 +773,7 @@ export default function AttendanceMatrix({
                 </tr>
 
                 {/* Tier 2: Sub-headers for expanded week days */}
-                <tr className="bg-slate-100/70 border-b border-slate-200">
+                <tr className="bg-black/30 border-b border-white/10">
                   {weeks.map(week => {
                     const isExpanded = !!expandedWeeks[week.id];
                     if (!isExpanded) return null;
@@ -713,8 +783,8 @@ export default function AttendanceMatrix({
                       return (
                         <th
                           key={dateStr}
-                          className={`p-1.5 text-center border-r border-slate-200 min-w-[40px] max-w-[44px] ${
-                            isWeekend ? 'bg-slate-200/60 text-slate-400 font-normal' : 'bg-white text-slate-700 font-bold'
+                          className={`p-1.5 text-center border-r border-white/10 min-w-[40px] max-w-[44px] ${
+                            isWeekend ? 'bg-white/[0.03] text-slate-500 font-normal' : 'bg-transparent text-slate-300 font-bold'
                           }`}
                         >
                           <div className="text-[9px] uppercase font-semibold">{dayName}</div>
@@ -727,16 +797,16 @@ export default function AttendanceMatrix({
               </>
             ) : (
               /* Single Tier: When all weeks are collapsed in spacious week summary mode */
-              <tr className="bg-slate-100/80 border-b border-slate-200/90">
-                <th className="sticky left-0 z-20 bg-slate-100 p-3 min-w-[210px] max-w-[240px] font-bold text-slate-700 border-r border-slate-200 shadow-xs">
+              <tr className="bg-black/40 border-b border-white/10">
+                <th className="sticky left-0 z-20 bg-[rgba(10,14,24,0.96)] py-3 pl-4 pr-3 min-w-[210px] max-w-[240px] font-bold text-slate-200 border-r border-white/10">
                   Employee ({totalEmployees})
                 </th>
 
-                <th className="p-2 font-bold text-slate-600 text-center border-r border-slate-200 min-w-[65px]">
+                <th className="p-2 font-bold text-slate-400 text-center border-r border-white/10 min-w-[65px]">
                   Days
                 </th>
                 
-                <th className="p-2 font-bold text-slate-600 text-center border-r border-slate-200 min-w-[70px]">
+                <th className="p-2 font-bold text-slate-400 text-center border-r border-white/10 min-w-[70px]">
                   Total Hrs
                 </th>
 
@@ -744,19 +814,23 @@ export default function AttendanceMatrix({
                   <th
                     key={week.id}
                     onClick={() => toggleWeek(week.id)}
-                    className="p-2.5 text-center border-r border-slate-200 bg-slate-50/90 hover:bg-indigo-50/70 cursor-pointer transition-colors min-w-[130px] select-none group"
-                    title={`Click to expand ${week.label} date columns`}
+                    className="p-0 text-center border-r border-white/10 bg-white/[0.04] hover:bg-indigo-500/15 cursor-pointer transition-colors min-w-[130px] select-none group align-middle"
                   >
-                    <div className="flex items-center justify-center space-x-1.5 text-slate-800 group-hover:text-indigo-700">
-                      <span className="text-xs font-black">{week.label}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                    <div className="text-[10px] text-slate-500 font-semibold mt-0.5">
-                      {week.rangeLabel}
-                    </div>
-                    <div className="text-[9px] text-indigo-600 font-bold opacity-0 group-hover:opacity-100 transition-opacity mt-0.5">
-                      Tap to Expand
-                    </div>
+                    <HoverTip
+                      label={`Click to expand ${week.label} date columns`}
+                      className="flex w-full flex-col items-center justify-center p-2.5"
+                    >
+                      <div className="flex items-center justify-center space-x-1.5 text-slate-200 group-hover:text-indigo-200">
+                        <span className="text-xs font-black">{week.label}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-300 transition-transform group-hover:translate-x-0.5" />
+                      </div>
+                      <div className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                        {week.rangeLabel}
+                      </div>
+                      <div className="text-[9px] text-indigo-300 font-bold opacity-0 group-hover:opacity-100 transition-opacity mt-0.5">
+                        Tap to Expand
+                      </div>
+                    </HoverTip>
                   </th>
                 ))}
               </tr>
@@ -787,26 +861,26 @@ export default function AttendanceMatrix({
               </tr>
             ) : (
               paginatedRows.map(row => (
-              <tr key={row.employee.id} className="hover:bg-indigo-50/30 transition-colors">
+              <tr key={row.employee.id} className="hover:bg-indigo-500/[0.07] transition-colors">
                 
                 {/* Sticky Employee Info */}
-                <td className="sticky left-0 z-10 bg-white/95 backdrop-blur-xs p-2.5 border-r border-slate-200 shadow-xs">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 border border-indigo-200">
+                <td className="sticky left-0 z-10 bg-[rgba(12,18,30,0.96)] py-2.5 pl-4 pr-2.5 border-r border-white/10">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <div className="w-7 h-7 rounded-full bg-indigo-500/25 text-indigo-200 font-extrabold text-[11px] flex items-center justify-center shrink-0 border border-indigo-400/30">
                       {row.employee.name.split(' ').map(n => n[0]).join('')}
                     </div>
-                    <div className="truncate">
-                      <div className="font-bold text-slate-900 truncate text-xs">{row.employee.name}</div>
+                    <div className="truncate min-w-0">
+                      <div className="font-bold text-slate-100 truncate text-xs">{row.employee.name}</div>
                       <div className="text-[10px] text-slate-400 truncate">{row.employee.department}</div>
                     </div>
                   </div>
                 </td>
 
-                <td className="p-2 text-center border-r border-slate-200 font-bold text-slate-800 bg-slate-50/40 text-xs">
+                <td className="p-2 text-center border-r border-white/10 font-bold text-slate-200 bg-white/[0.03] text-xs">
                   {row.present_days}d
                 </td>
 
-                <td className="p-2 text-center border-r border-slate-200 font-bold text-slate-800 bg-slate-50/40 text-xs">
+                <td className="p-2 text-center border-r border-white/10 font-bold text-slate-200 bg-white/[0.03] text-xs">
                   {row.total_hours}h
                 </td>
 
@@ -825,8 +899,8 @@ export default function AttendanceMatrix({
                       return (
                         <td 
                           key={dateStr}
-                          className={`p-1 text-center border-r border-slate-100 ${
-                            isWeekend ? 'bg-slate-50/50' : isUpcoming ? 'bg-slate-50/30' : 'bg-indigo-50/15'
+                          className={`p-1 text-center border-r border-white/10 ${
+                            isWeekend ? 'bg-white/[0.02]' : isUpcoming ? 'bg-transparent' : 'bg-indigo-500/[0.06]'
                           }`}
                         >
                           <button
@@ -872,42 +946,46 @@ export default function AttendanceMatrix({
                     <td
                       key={week.id}
                       onClick={() => toggleWeek(week.id)}
-                      className="p-1.5 text-center border-r border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition-colors group select-none"
-                      title={`Click to expand ${week.label} for all employees`}
+                      className="p-0 text-center border-r border-white/10 bg-transparent hover:bg-indigo-500/10 cursor-pointer transition-colors group select-none align-middle"
                     >
-                      <div className="inline-flex flex-col items-center justify-center py-1 px-2.5 rounded-lg group-hover:bg-white group-hover:shadow-xs border border-transparent group-hover:border-slate-200/70 transition-all">
-                        {isWeekUpcoming ? (
-                          <div className="flex items-center space-x-1 text-xs">
-                            <span className="font-semibold text-slate-400">Upcoming</span>
+                      <HoverTip
+                        label={`Click to expand ${week.label} for all employees`}
+                        className="flex w-full items-center justify-center p-1.5"
+                      >
+                        <div className="inline-flex flex-col items-center justify-center py-1 px-2.5 rounded-lg bg-white/[0.04] group-hover:bg-indigo-500/15 border border-white/10 group-hover:border-indigo-400/30 transition-all">
+                          {isWeekUpcoming ? (
+                            <div className="flex items-center space-x-1 text-xs">
+                              <span className="font-semibold text-slate-400">Upcoming</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center space-x-1 text-xs">
+                              <span className="font-bold text-slate-100">{weekPresent}d</span>
+                              <span className="text-slate-500">•</span>
+                              <span className="font-semibold text-slate-300">{weekHours.toFixed(1)}h</span>
+                            </div>
+                          )}
+                          {/* Micro-dots representing daily status in this week */}
+                          <div className="flex items-center gap-1 mt-1">
+                            {week.dates.map(dateStr => {
+                              const s = row.days[dateStr]?.status || '—';
+                              const dotColor = 
+                                s === 'P' ? 'bg-emerald-500' :
+                                s === 'L' ? 'bg-amber-500' :
+                                s === 'HD' ? 'bg-orange-500' :
+                                s === 'WFH' ? 'bg-blue-500' :
+                                s === 'WO' ? 'bg-slate-500' :
+                                (s === '—' || s === '-') ? 'bg-slate-600' : 'bg-rose-400';
+                              return (
+                                <span 
+                                  key={dateStr}
+                                  className={`w-1.5 h-1.5 rounded-full ${dotColor}`}
+                                  title={`${formatDateDisplay(dateStr)}: ${s === '—' || s === '-' ? 'Upcoming' : s}`}
+                                />
+                              );
+                            })}
                           </div>
-                        ) : (
-                          <div className="flex items-center space-x-1 text-xs">
-                            <span className="font-bold text-slate-800">{weekPresent}d</span>
-                            <span className="text-slate-300">•</span>
-                            <span className="font-semibold text-slate-600">{weekHours.toFixed(1)}h</span>
-                          </div>
-                        )}
-                        {/* Micro-dots representing daily status in this week */}
-                        <div className="flex items-center gap-1 mt-1">
-                          {week.dates.map(dateStr => {
-                            const s = row.days[dateStr]?.status || '—';
-                            const dotColor = 
-                              s === 'P' ? 'bg-emerald-500' :
-                              s === 'L' ? 'bg-amber-500' :
-                              s === 'HD' ? 'bg-orange-500' :
-                              s === 'WFH' ? 'bg-blue-500' :
-                              s === 'WO' ? 'bg-slate-300' :
-                              (s === '—' || s === '-') ? 'bg-slate-200' : 'bg-rose-400';
-                            return (
-                              <span 
-                                key={dateStr}
-                                className={`w-1.5 h-1.5 rounded-full ${dotColor}`}
-                                title={`${formatDateDisplay(dateStr)}: ${s === '—' || s === '-' ? 'Upcoming' : s}`}
-                              />
-                            );
-                          })}
                         </div>
-                      </div>
+                      </HoverTip>
                     </td>
                   );
                 })}
@@ -919,23 +997,23 @@ export default function AttendanceMatrix({
       </div>
 
       {/* CleanMax Enterprise Pagination Bar */}
-      <div className="px-4 py-3 bg-slate-50/80 border-t border-slate-200/90 flex items-center justify-between gap-4 flex-wrap select-none text-xs text-slate-600">
+      <div className="px-4 py-3 bg-black/30 border-t border-white/10 flex items-center justify-between gap-4 flex-wrap select-none text-xs text-slate-300 relative z-10">
         
         {/* Left Side: Summary & Page Size Selector */}
         <div className="flex items-center space-x-4 flex-wrap gap-y-2">
-          <div className="text-slate-600 font-medium">
-            Showing <span className="font-extrabold text-slate-900">{totalEmployees > 0 ? (activePage - 1) * pageSize + 1 : 0}</span> to <span className="font-extrabold text-slate-900">{Math.min(activePage * pageSize, totalEmployees)}</span> of <span className="font-extrabold text-slate-900">{totalEmployees.toLocaleString()}</span> employees{statusFilter ? <span className="ml-1 text-indigo-700 font-semibold">(filtered by today: {STATUS_CONFIG[statusFilter]?.label || statusFilter})</span> : null}
+          <div className="text-slate-400 font-medium">
+            Showing <span className="font-extrabold text-slate-100">{totalEmployees > 0 ? (activePage - 1) * pageSize + 1 : 0}</span> to <span className="font-extrabold text-slate-100">{Math.min(activePage * pageSize, totalEmployees)}</span> of <span className="font-extrabold text-slate-100">{totalEmployees.toLocaleString()}</span> employees{statusFilter ? <span className="ml-1 text-indigo-300 font-semibold">(filtered by today: {STATUS_CONFIG[statusFilter]?.label || statusFilter})</span> : null}
           </div>
 
-          <div className="flex items-center space-x-2 border-l border-slate-200 pl-4">
-            <span className="text-slate-500 font-medium text-[11px]">Rows per page:</span>
+          <div className="flex items-center space-x-2 border-l border-white/10 pl-4">
+            <span className="text-slate-400 font-medium text-[11px]">Rows per page:</span>
             <select
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="bg-white border border-slate-200 text-slate-700 font-bold rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer shadow-2xs"
+              className="bg-black/40 border border-white/12 text-slate-200 font-bold rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400/40 cursor-pointer"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -950,7 +1028,7 @@ export default function AttendanceMatrix({
         <div className="flex items-center space-x-2 flex-wrap gap-y-2">
           {/* Direct jump to page */}
           {totalPages > 1 && (
-            <div className="flex items-center space-x-1.5 mr-2 pr-3 border-r border-slate-200">
+            <div className="flex items-center space-x-1.5 mr-2 pr-3 border-r border-white/10">
               <span className="text-[11px] text-slate-400 font-medium">Go to:</span>
               <input
                 type="number"
@@ -966,7 +1044,7 @@ export default function AttendanceMatrix({
                     }
                   }
                 }}
-                className="w-12 px-1.5 py-0.5 text-xs text-center border border-slate-200 rounded-lg bg-white font-bold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-12 px-1.5 py-0.5 text-xs text-center border border-white/12 rounded-lg bg-black/40 text-slate-100 font-bold focus:outline-none focus:ring-1 focus:ring-indigo-400/40"
               />
               <span className="text-[11px] text-slate-400">/ {totalPages}</span>
             </div>
@@ -980,8 +1058,8 @@ export default function AttendanceMatrix({
               disabled={activePage === 1}
               className={`p-1.5 rounded-lg border transition-colors ${
                 activePage === 1 
-                  ? 'border-slate-200 text-slate-300 cursor-not-allowed bg-slate-50' 
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer shadow-2xs'
+                  ? 'border-white/10 text-slate-600 cursor-not-allowed bg-white/[0.03]' 
+                  : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-slate-100 cursor-pointer'
               }`}
               title="First page"
             >
@@ -994,8 +1072,8 @@ export default function AttendanceMatrix({
               disabled={activePage === 1}
               className={`p-1.5 rounded-lg border transition-colors ${
                 activePage === 1 
-                  ? 'border-slate-200 text-slate-300 cursor-not-allowed bg-slate-50' 
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer shadow-2xs'
+                  ? 'border-white/10 text-slate-600 cursor-not-allowed bg-white/[0.03]' 
+                  : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-slate-100 cursor-pointer'
               }`}
               title="Previous page"
             >
@@ -1007,7 +1085,7 @@ export default function AttendanceMatrix({
               {getPageNumbers().map((p, idx) => {
                 if (p === '...') {
                   return (
-                    <span key={`ellipsis-${idx}`} className="px-1 text-slate-400 font-bold select-none">
+                    <span key={`ellipsis-${idx}`} className="px-1 text-slate-500 font-bold select-none">
                       ...
                     </span>
                   );
@@ -1020,8 +1098,8 @@ export default function AttendanceMatrix({
                     onClick={() => setCurrentPage(p)}
                     className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-indigo-600 text-white shadow-xs border border-indigo-600'
-                        : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 shadow-2xs'
+                        ? 'bg-indigo-500 text-white border border-indigo-400/50'
+                        : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/12'
                     }`}
                   >
                     {p}
@@ -1036,8 +1114,8 @@ export default function AttendanceMatrix({
               disabled={activePage === totalPages}
               className={`p-1.5 rounded-lg border transition-colors ${
                 activePage === totalPages 
-                  ? 'border-slate-200 text-slate-300 cursor-not-allowed bg-slate-50' 
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer shadow-2xs'
+                  ? 'border-white/10 text-slate-600 cursor-not-allowed bg-white/[0.03]' 
+                  : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-slate-100 cursor-pointer'
               }`}
               title="Next page"
             >
@@ -1050,8 +1128,8 @@ export default function AttendanceMatrix({
               disabled={activePage === totalPages}
               className={`p-1.5 rounded-lg border transition-colors ${
                 activePage === totalPages 
-                  ? 'border-slate-200 text-slate-300 cursor-not-allowed bg-slate-50' 
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer shadow-2xs'
+                  ? 'border-white/10 text-slate-600 cursor-not-allowed bg-white/[0.03]' 
+                  : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-slate-100 cursor-pointer'
               }`}
               title="Last page"
             >
@@ -1069,7 +1147,7 @@ export default function AttendanceMatrix({
           onClick={() => setSelectedCell(null)}
         >
           <WavesCard
-            className="bg-white/80 rounded-2xl max-w-md w-full max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            className="rounded-2xl max-w-md w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             

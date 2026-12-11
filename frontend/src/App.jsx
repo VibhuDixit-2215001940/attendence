@@ -231,7 +231,7 @@ export default function App() {
   const isEmployee = currentUser.role === 'employee';
 
   return (
-    <div className="h-[100dvh] flex flex-col overflow-hidden bg-black relative font-sans text-slate-800">
+    <div className="dash-shell h-[100dvh] flex flex-col overflow-hidden bg-black relative font-sans text-slate-200">
       {/* PentestAI-style shell: black + full-page Lightfall */}
       <LightfallLayer />
 

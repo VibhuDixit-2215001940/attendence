@@ -230,10 +230,10 @@ export default function DailyAttendanceTable({
   return (
     <div className="space-y-4 mb-6">
       {/* Main Table Card — attendance only; device compliance lives on Device Compliance tab */}
-      <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="cm-glass rounded-2xl overflow-hidden">
         
         {/* Table Header: Controls, Search, Date Picker */}
-        <div className="p-3.5 border-b border-slate-200/80 bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-3.5 border-b border-white/10 bg-black/25 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <div className="flex items-center space-x-2">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
@@ -286,7 +286,7 @@ export default function DailyAttendanceTable({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-100/80 border-b border-slate-200/90 text-slate-700 font-bold uppercase text-[10px] tracking-wider whitespace-nowrap">
+              <tr className="bg-black/35 border-b border-white/10 text-slate-200 font-bold uppercase text-[10px] tracking-wider whitespace-nowrap">
                 <th className="py-3 px-3.5 whitespace-nowrap">Employee</th>
                 <th className="py-3 px-3.5 whitespace-nowrap">Punch-In (First Login)</th>
                 
@@ -377,7 +377,7 @@ export default function DailyAttendanceTable({
                 <th className="py-3 px-3.5 whitespace-nowrap">Work Mode &amp; Location</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white/70">
+            <tbody className="divide-y divide-white/10 bg-transparent">
               {filteredRecords.length > 0 ? (
                 filteredRecords.map(rec => {
                   return (

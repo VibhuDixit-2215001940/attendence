@@ -117,7 +117,7 @@ export default function EmployeePortal({ currentUser, selectedDate }) {
     <div className="flex flex-col gap-5 animate-in fade-in duration-200">
       
       {/* Top Banner: Employee Profile & Today's Punch-In only */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative overflow-hidden">
+      <div className="cm-glass rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative overflow-hidden">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-[#203726] text-white flex items-center justify-center text-xl font-extrabold shadow-sm">
             {currentUser?.avatar || 'EM'}
@@ -167,37 +167,37 @@ export default function EmployeePortal({ currentUser, selectedDate }) {
 
       {/* Monthly KPI Overview Cards — from real computed attendance */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+        <div className="cm-glass rounded-2xl p-3.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Days</span>
           <div className="text-xl font-extrabold text-slate-800 mt-1">{total_days}</div>
           <span className="text-[10px] text-slate-400">{monthLabel}</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+        <div className="cm-glass rounded-2xl p-3.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Days Present</span>
           <div className="text-xl font-extrabold text-emerald-700 mt-1">{present_days}</div>
           <span className="text-[10px] text-emerald-600 font-semibold">With sign-in pulses</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+        <div className="cm-glass rounded-2xl p-3.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Late Days</span>
           <div className="text-xl font-extrabold text-amber-700 mt-1">{late_days}</div>
           <span className="text-[10px] text-amber-600 font-semibold">After shift + grace</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+        <div className="cm-glass rounded-2xl p-3.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">WFH Days</span>
           <div className="text-xl font-extrabold text-indigo-700 mt-1">{wfh_days}</div>
           <span className="text-[10px] text-indigo-600 font-semibold">Remote IP</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+        <div className="cm-glass rounded-2xl p-3.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Total Hours</span>
           <div className="text-xl font-extrabold text-slate-800 mt-1">{total_hours}h</div>
           <span className="text-[10px] text-slate-400">Avg {avg_hours}h / day (sealed)</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+        <div className="cm-glass rounded-2xl p-3.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Punctuality</span>
           <div className="text-xl font-extrabold text-emerald-700 mt-1">{punctuality_pct}%</div>
           <span className="text-[10px] text-emerald-600 font-semibold">On-time ratio</span>
@@ -205,7 +205,7 @@ export default function EmployeePortal({ currentUser, selectedDate }) {
       </div>
 
       {/* Monthly Attendance Timeline */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="cm-glass rounded-2xl overflow-hidden">
         <div className="p-4 sm:px-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
           <div className="flex items-center gap-2">
             <Calendar size={17} className="text-emerald-600" />

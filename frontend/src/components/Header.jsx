@@ -76,26 +76,26 @@ export default function Header({
   const isEmployee = currentUser?.role === 'employee';
 
   const roleBadgeStyle = isSuperAdmin
-    ? 'bg-purple-100 text-purple-800 border-purple-200'
+    ? 'bg-purple-500/20 text-purple-200 border-purple-400/30'
     : isHR
-      ? 'bg-blue-100 text-blue-800 border-blue-200'
-      : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      ? 'bg-blue-500/20 text-blue-200 border-blue-400/30'
+      : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
 
   const avatarBg = isSuperAdmin
-    ? 'bg-purple-100 text-purple-800'
+    ? 'bg-purple-500/25 text-purple-100'
     : isHR
-      ? 'bg-blue-100 text-blue-800'
-      : 'bg-emerald-100 text-emerald-800';
+      ? 'bg-blue-500/25 text-blue-100'
+      : 'bg-emerald-500/25 text-emerald-100';
 
   return (
     <header className="relative z-50 shrink-0 border-b border-white/10 bg-transparent px-3 sm:px-6 py-2 sm:py-2.5">
-      <div className="relative z-50 rounded-2xl border border-white/25 bg-white/95 shadow-sm backdrop-blur-sm px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="relative z-50 cm-glass rounded-2xl px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3">
       {/* Left: Attendance Logo & Tagline */}
       <div className="flex items-center gap-3 sm:gap-4 relative z-10">
         <Logo />
 
-        <div className="hidden sm:flex items-center border-l-2 border-slate-200 pl-3.5 ml-1 h-7 sm:h-8">
-          <span className="text-xs text-slate-700 tracking-wider uppercase font-bold">
+        <div className="hidden sm:flex items-center border-l-2 border-white/15 pl-3.5 ml-1 h-7 sm:h-8">
+          <span className="text-xs text-slate-200 tracking-wider uppercase font-bold">
             Attendance
           </span>
         </div>
@@ -105,7 +105,7 @@ export default function Header({
       <div className="relative z-10 flex items-center gap-2.5 sm:gap-3.5">
         
         {/* DB-Restricted Month & Year Selector Pill */}
-        <div ref={monthMenuRef} className="relative flex items-center bg-white/95 border border-slate-200/90 rounded-full px-1 py-0.5 shadow-2xs text-xs">
+        <div ref={monthMenuRef} className="relative flex items-center cm-glass-chip rounded-full px-1 py-0.5 shadow-2xs text-xs">
           <button
             type="button"
             onClick={() => canGoPrev && handleSelectMonth(availableMonths[currentMonthIdx - 1])}
@@ -152,7 +152,7 @@ export default function Header({
 
           {monthMenuOpen && availableMonths.length > 0 && (
             <div
-              className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+              className="absolute right-0 top-full mt-2 w-56 cm-glass-strong rounded-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 mb-1">
@@ -230,7 +230,7 @@ export default function Header({
 
           {userMenuOpen && (
             <div
-              className="absolute right-0 top-[calc(100%+6px)] w-60 bg-white border border-slate-200/90 rounded-2xl p-2 shadow-xl z-[200] animate-in fade-in duration-100"
+              className="absolute right-0 top-[calc(100%+6px)] w-60 cm-glass-strong rounded-2xl p-2 z-[200] animate-in fade-in duration-100"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Profile Card */}

@@ -41,10 +41,16 @@
   --cm-radius: 14px;
   --cm-radius-sm: 8px;
   --cm-shadow: 0 8px 28px rgba(79, 70, 229, 0.08), 0 1px 3px rgba(96, 96, 96, 0.05);
-  --cm-glass: rgba(255, 255, 255, 0.62);
-  --cm-glass-strong: rgba(255, 255, 255, 0.88);
-  --cm-glass-border: rgba(255, 255, 255, 0.55);
-  --cm-glass-border-dark: rgba(226, 232, 240, 0.75);
+  --cm-glass: rgba(18, 24, 38, 0.65);
+  --cm-glass-strong: rgba(12, 18, 30, 0.78);
+  --cm-glass-header: rgba(10, 14, 24, 0.72);
+  --cm-glass-row: rgba(255, 255, 255, 0.03);
+  --cm-glass-border: rgba(255, 255, 255, 0.12);
+  --cm-glass-border-dark: rgba(255, 255, 255, 0.08);
+  --cm-text-primary: #f8fafc;
+  --cm-text-body: #e2e8f0;
+  --cm-text-secondary: #94a3b8;
+  --cm-text-muted-dark: #a1aec0;
   --cm-sky-top: #eef2ff;
   --cm-sky-mid: #f1f5f9;
   --cm-sky-bot: #e2e8f0;
@@ -252,7 +258,7 @@ body.landing-scroll::-webkit-scrollbar {
 }
 
 .side-link--active {
-  box-shadow: 0 0 0 1px rgba(199, 210, 254, 0.6), 0 4px 14px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 4px 18px rgba(79, 70, 229, 0.22);
   animation: sideLinkPulse 3.2s ease-in-out infinite;
 }
 
@@ -260,7 +266,7 @@ body.landing-scroll::-webkit-scrollbar {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 48%, transparent 62%);
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.12) 48%, transparent 62%);
   background-size: 220% 100%;
   animation: shimmerSweep 5.5s ease-in-out infinite;
   pointer-events: none;
@@ -272,13 +278,246 @@ body.landing-scroll::-webkit-scrollbar {
 }
 
 @keyframes sideLinkPulse {
-  0%, 100% { border-color: rgba(199, 210, 254, 0.6); }
-  50% { border-color: rgba(99, 102, 241, 0.85); }
+  0%, 100% { border-color: rgba(129, 140, 248, 0.35); }
+  50% { border-color: rgba(165, 180, 252, 0.65); }
 }
 
 @keyframes shimmerSweep {
   0% { background-position: 120% 0; }
   100% { background-position: -120% 0; }
+}
+
+/* ─── Dark glass morphism (charcoal / navy, not frosted white) ─── */
+
+.cm-glass {
+  background: var(--cm-glass);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  border: 1px solid var(--cm-glass-border);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--cm-text-body);
+}
+
+.cm-glass-strong {
+  background: var(--cm-glass-strong);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid var(--cm-glass-border);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--cm-text-body);
+}
+
+.cm-glass-chip {
+  background: rgba(18, 24, 38, 0.72);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--cm-text-body);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cm-glass,
+  .cm-glass-strong,
+  .cm-glass-chip {
+    background: rgba(18, 24, 38, 0.92);
+  }
+}
+
+/* Dark-glass contrast remaps (dashboard shell + glass panels / portaled modals) */
+.dash-shell {
+  color: var(--cm-text-body);
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-slate-950, .text-slate-900, .text-gray-900, .text-zinc-900) {
+  color: var(--cm-text-primary) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-slate-800, .text-gray-800, .text-zinc-800) {
+  color: #f1f5f9 !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-slate-700, .text-gray-700, .text-zinc-700) {
+  color: var(--cm-text-body) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-slate-600, .text-gray-600) {
+  color: #cbd5e1 !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-slate-500, .text-gray-500) {
+  color: var(--cm-text-secondary) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-slate-400, .text-gray-400) {
+  color: var(--cm-text-muted-dark) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-slate-300) {
+  color: #cbd5e1 !important;
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) .bg-white {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/25, .bg-white\/20) {
+  background-color: rgba(18, 24, 38, 0.55) !important;
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-slate-50, .bg-slate-100, .bg-zinc-50, .bg-gray-50) {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-slate-50\/90, .bg-slate-50\/80, .bg-slate-50\/60, .bg-slate-50\/50, .bg-slate-50\/40, .bg-slate-50\/30, .bg-slate-100\/80) {
+  background-color: rgba(10, 14, 24, 0.55) !important;
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.border-slate-100, .border-slate-200, .border-slate-200\/90, .border-slate-200\/80, .border-slate-300) {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.divide-slate-100, .divide-slate-200, .divide-white\/20) > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover, .hover\:bg-indigo-50:hover, .hover\:bg-indigo-50\/40:hover, .hover\:bg-indigo-50\/70:hover) {
+  background-color: rgba(99, 102, 241, 0.14) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.hover\:bg-rose-50:hover) {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-emerald-50, .bg-emerald-50\/70, .bg-emerald-100) {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-amber-50, .bg-amber-100) {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-blue-50, .bg-blue-100) {
+  background-color: rgba(37, 99, 235, 0.16) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-rose-50, .bg-rose-100) {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-orange-50, .bg-orange-100) {
+  background-color: rgba(249, 115, 22, 0.16) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.bg-indigo-50, .bg-indigo-50\/60, .bg-indigo-100) {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) .bg-purple-100 {
+  background-color: rgba(168, 85, 247, 0.18) !important;
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-emerald-800, .text-emerald-900, .text-emerald-950) {
+  color: #6ee7b7 !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-emerald-700) {
+  color: #34d399 !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-amber-800, .text-amber-900) {
+  color: #fcd34d !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-amber-700) {
+  color: #fbbf24 !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-blue-800, .text-blue-900) {
+  color: #93c5fd !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-blue-700, .text-blue-600) {
+  color: #60a5fa !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-rose-800, .text-rose-900) {
+  color: #fda4af !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-rose-700, .text-rose-600) {
+  color: #fb7185 !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-orange-800, .text-orange-900) {
+  color: #fdba74 !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-orange-700) {
+  color: #fb923c !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-indigo-900, .text-indigo-950, .text-indigo-800) {
+  color: #c7d2fe !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-indigo-700, .text-indigo-600) {
+  color: #a5b4fc !important;
+}
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.text-purple-800) {
+  color: #d8b4fe !important;
+}
+
+:is(.dash-shell, .cm-glass, .cm-glass-strong) :is(.border-emerald-100, .border-emerald-200, .border-amber-100, .border-amber-200, .border-blue-100, .border-blue-200, .border-rose-200, .border-indigo-200, .border-purple-200) {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.dash-shell .stroke-slate-100 {
+  stroke: rgba(148, 163, 184, 0.25) !important;
+}
+
+/* Form controls on dark glass */
+.dash-shell input:not([type='checkbox']):not([type='radio']),
+.dash-shell select,
+.dash-shell textarea,
+.cm-glass input:not([type='checkbox']):not([type='radio']),
+.cm-glass select,
+.cm-glass textarea,
+.cm-glass-strong input:not([type='checkbox']):not([type='radio']),
+.cm-glass-strong select,
+.cm-glass-strong textarea {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+.dash-shell input::placeholder,
+.cm-glass input::placeholder,
+.cm-glass-strong input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.dash-shell .shadow-2xs,
+.dash-shell .shadow-xs,
+.dash-shell .shadow-sm {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Attendance tables: darker header glass, readable rows */
+.dash-shell .wave-panel table thead tr,
+.dash-shell .cm-glass table thead tr {
+  background: var(--cm-glass-header);
+}
+.dash-shell .wave-panel table tbody tr,
+.dash-shell .cm-glass table tbody tr {
+  background: transparent;
+}
+.dash-shell .wave-panel table tbody tr:hover,
+.dash-shell .cm-glass table tbody tr:hover {
+  background: rgba(99, 102, 241, 0.08);
+}
+.dash-shell .wave-panel table th,
+.dash-shell .wave-panel table td,
+.dash-shell .cm-glass table th,
+.dash-shell .cm-glass table td {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dash-shell .main-content {
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+.dash-shell .main-content::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+}
+.dash-shell .main-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(165, 180, 252, 0.55);
+}
+.dash-shell .matrix-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+.dash-shell .matrix-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+}
+.dash-shell .sidebar-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+}
+.dash-shell .sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
 }
 
 /* ─── Main Content Scrollable Area ─── */
@@ -317,16 +556,20 @@ body.landing-scroll::-webkit-scrollbar {
 }
 
 .matrix-scroll::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .matrix-scroll::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(148, 163, 184, 0.35);
   border-radius: 3px;
 }
 
 .matrix-scroll::-webkit-scrollbar-thumb:hover {
-  background: #4f46e5;
+  background: rgba(165, 180, 252, 0.55);
+}
+
+.dash-shell .matrix-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.35) rgba(255, 255, 255, 0.04);
 }
 
 /* ─── Sidebar Internal Scrollbar ─── */

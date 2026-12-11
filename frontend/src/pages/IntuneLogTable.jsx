@@ -70,7 +70,7 @@ export default function IntuneLogTable({ userFilter: propUserFilter = '', locked
   const totalPages = Math.ceil(total / limit) || 1;
 
   return (
-    <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden mb-6">
+    <div className="cm-glass rounded-2xl overflow-hidden mb-6">
       
       {/* Top Banner */}
       <div className="bg-emerald-50/70 border-b border-emerald-100 px-4 py-2.5 flex items-center justify-between text-xs text-emerald-900">
@@ -94,7 +94,7 @@ export default function IntuneLogTable({ userFilter: propUserFilter = '', locked
       </div>
 
       {/* Filter Toolbar */}
-      <div className="p-3.5 border-b border-slate-200/80 bg-slate-50/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="p-3.5 border-b border-white/10 bg-black/25 flex flex-col sm:flex-row items-center justify-between gap-3">
         
         {lockedUser ? (
           <div className="flex items-center space-x-2 text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-2xs">
@@ -146,7 +146,7 @@ export default function IntuneLogTable({ userFilter: propUserFilter = '', locked
               <th className="p-3">Location</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white/70">
+          <tbody className="divide-y divide-white/10 bg-transparent">
             {logs.length === 0 ? (
               <tr>
                 <td colSpan={lockedUser ? 4 : 5} className="p-8 text-center text-slate-400 font-medium">

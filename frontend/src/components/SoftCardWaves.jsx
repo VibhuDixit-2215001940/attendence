@@ -69,7 +69,7 @@ export default function SoftCardWaves({ variant = 'glow' }) {
       aria-hidden="true"
     >
       <div
-        className="absolute inset-0 opacity-50"
+        className="absolute inset-0 opacity-40"
         style={{
           WebkitMaskImage: `${radialMask}, ${sideFeather}`,
           WebkitMaskComposite: 'source-in',
@@ -86,11 +86,12 @@ export default function SoftCardWaves({ variant = 'glow' }) {
         </div>
       </div>
 
+      {/* Dark wash — keeps SoftCardWaves subtle on charcoal glass */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.82) 40%, rgba(255,255,255,0.9) 100%)',
+            'linear-gradient(180deg, rgba(8,12,22,0.35) 0%, rgba(8,12,22,0.12) 42%, rgba(8,12,22,0.28) 100%)',
         }}
       />
     </div>
@@ -98,7 +99,7 @@ export default function SoftCardWaves({ variant = 'glow' }) {
 }
 
 /**
- * White panel. Pass waves={false} on small/dense UI (KPIs, charts) to avoid lag.
+ * Dark glass panel. Pass waves={false} on small/dense UI (KPIs, charts) to avoid lag.
  */
 export function WavePanel({
   children,
@@ -112,8 +113,8 @@ export function WavePanel({
 }) {
   return (
     <Tag
-      className={`wave-panel relative overflow-hidden border border-slate-200/90 shadow-2xs bg-white text-slate-800 ${className}`}
-      style={{ backgroundColor: '#ffffff', ...style }}
+      className={`wave-panel cm-glass relative overflow-hidden text-slate-200 ${className}`}
+      style={style}
       {...rest}
     >
       {waves && <SoftCardWaves variant={variant} />}

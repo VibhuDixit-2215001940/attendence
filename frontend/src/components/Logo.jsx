@@ -4,7 +4,7 @@ import TechText from './TechText';
 export function Logo() {
   return (
     <div
-      className="flex items-center leading-none shrink-0 cursor-pointer text-slate-900"
+      className="flex items-center leading-none shrink-0 cursor-pointer text-slate-100"
       style={{ width: 168, height: 36, position: 'relative' }}
       title="Attendance"
     >

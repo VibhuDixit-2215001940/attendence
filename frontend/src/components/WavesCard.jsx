@@ -2,16 +2,15 @@ import React from 'react';
 import SoftCardWaves from './SoftCardWaves';
 
 /**
- * Modal / pop-up shell — same SoftCardWaves treatment as PentestAI WavePanel.
+ * Modal / pop-up shell — frosted glass + optional SoftCardWaves.
  */
-export default function WavesCard({ className = '', children, variant = 'glow', ...rest }) {
+export default function WavesCard({ className = '', children, variant = 'glow', waves = true, ...rest }) {
   return (
     <div
-      className={`wave-panel relative overflow-hidden ${className}`}
-      style={{ backgroundColor: '#ffffff' }}
+      className={`wave-panel cm-glass-strong relative overflow-hidden ${className}`}
       {...rest}
     >
-      <SoftCardWaves variant={variant} />
+      {waves && <SoftCardWaves variant={variant} />}
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">{children}</div>
     </div>
   );

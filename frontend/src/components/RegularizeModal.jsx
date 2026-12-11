@@ -58,7 +58,7 @@ export default function RegularizeModal({ isOpen, onClose, employee, selectedDat
       onClick={onClose}
     >
       <WavesCard
-        className="bg-white/80 rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] my-auto animate-in zoom-in-95 duration-150"
+        className="rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] my-auto animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         

@@ -184,7 +184,7 @@ export default function ExportModal({ isOpen, onClose, selectedDate, matrixData,
       onClick={onClose}
     >
       <WavesCard
-        className="bg-white/80 rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden text-slate-800"
+        className="rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden text-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         
